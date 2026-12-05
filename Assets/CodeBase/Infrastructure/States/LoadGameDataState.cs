@@ -51,6 +51,12 @@ namespace CodeBase.Infrastructure.States
 
             if (_settingsData == null)
                 CreateNewGameData(isAsianMode);
+            else if (_progressData == null)
+                // Settings can survive while progress is missing (e.g. a settings change saved after
+                // "new game" cleared progress). Without this, ProgressData stays null and Enter throws.
+                _progressData = CreateNewProgressData(isAsianMode);
+
+            _settingsData.Validate();
 
             if (_progressData != null)
                 _localizationService.ChangeLanguage(_language);
@@ -61,18 +67,21 @@ namespace CodeBase.Infrastructure.States
 
         private void CreateNewGameData(bool isAsianMode)
         {
-            LevelStaticData levelStaticData = _staticDataService.ForLevel(InitialLevel);
-
-            if (isAsianMode)
-                _progressData = new ProgressData(InitialLevel, levelStaticData.TargetPlayTime,
-                    levelStaticData.MaxStarsScoreAsian, levelStaticData.EnemySpawners.Count, isAsianMode);
-            else
-                _progressData = new ProgressData(InitialLevel, levelStaticData.TargetPlayTime,
-                    levelStaticData.MaxStarsScoreStandard, levelStaticData.EnemySpawners.Count, isAsianMode);
-
+            _progressData = CreateNewProgressData(isAsianMode);
             _settingsData = new SettingsData(_language);
             _progressService.SetProgressData(_progressData);
             _progressService.SetSettingsData(_settingsData);
+        }
+
+        private ProgressData CreateNewProgressData(bool isAsianMode)
+        {
+            LevelStaticData levelStaticData = _staticDataService.ForLevel(InitialLevel);
+
+            return isAsianMode
+                ? new ProgressData(InitialLevel, levelStaticData.TargetPlayTime,
+                    levelStaticData.MaxStarsScoreAsian, levelStaticData.EnemySpawners.Count, isAsianMode)
+                : new ProgressData(InitialLevel, levelStaticData.TargetPlayTime,
+                    levelStaticData.MaxStarsScoreStandard, levelStaticData.EnemySpawners.Count, isAsianMode);
         }
     }
 }

@@ -22,6 +22,7 @@ namespace CodeBase.Weapons
         private HeroDeath _death;
         private HeroWeaponStaticData _heroWeaponStaticData;
         private bool _filled;
+        private bool _filling;
 
         public void Construct(HeroDeath death, HeroReloading heroReloading, HeroWeaponSelection heroWeaponSelection)
         {
@@ -29,38 +30,66 @@ namespace CodeBase.Weapons
             _heroReloading = heroReloading;
             _heroWeaponSelection = heroWeaponSelection;
             _projectiles = new List<GameObject>(_projectilesRespawns.Length);
+
+            // Subscribe once. Before, every weapon selection added more handlers to every weapon,
+            // so one reload started several overlapping refills.
+            _heroWeaponSelection.WeaponSelected -= InitializeSelectedWeapon;
             _heroWeaponSelection.WeaponSelected += InitializeSelectedWeapon;
+            _heroReloading.OnStopReloading -= ReadyToShoot;
+            _heroReloading.OnStopReloading += ReadyToShoot;
         }
 
         private void InitializeSelectedWeapon(GameObject weaponPrefab, HeroWeaponStaticData weaponStaticData,
             TrailStaticData trailStaticData)
         {
+            // The event is raised for the selected weapon only; the other weapons must keep their own data.
+            if (weaponPrefab != gameObject)
+                return;
+
             base.Construct(_death, weaponStaticData.ShotVfxLifeTime, weaponStaticData.Cooldown,
                 weaponStaticData.ProjectileTypeId, weaponStaticData.ShotVfxTypeId);
             _heroWeaponTypeId = weaponStaticData.WeaponTypeId;
 
-            _heroReloading.OnStopReloading += ReadyToShoot;
-            _heroWeaponSelection.WeaponSelected += ReadyToShoot;
-        }
-
-        private void ReadyToShoot(GameObject arg1, HeroWeaponStaticData arg2, TrailStaticData arg3) =>
             ReadyToShoot();
+        }
 
         private async void ReadyToShoot()
         {
-            if (gameObject.activeInHierarchy && (!_filled || _projectiles.Count == 0) && _enabled)
+            if (_filling || !gameObject.activeInHierarchy || !_enabled || _projectileTypeId == null)
+                return;
+
+            if (_filled && _projectiles.Count != 0)
+                return;
+
+            // Getting projectiles from the pool is async (always on WebGL), so a second call could
+            // start before this one finished and load two projectiles per respawn.
+            _filling = true;
+
+            try
             {
                 _projectiles.Clear();
+
                 foreach (Transform respawn in _projectilesRespawns)
                 {
-                    var projectile = await SetNewProjectile(respawn);
+                    GameObject projectile = await SetNewProjectile(respawn);
+
+                    if (projectile == null)
+                        continue;
+
+                    if (this == null)
+                        return;
+
                     projectile.SetActive(true);
                     projectile.GetComponentInChildren<MeshRenderer>().enabled = _showProjectiles;
                     projectile.GetComponentInChildren<ProjectileBlast>()?.OffCollider();
                     _projectiles.Add(projectile);
                 }
 
-                _filled = true;
+                _filled = _projectiles.Count > 0;
+            }
+            finally
+            {
+                _filling = false;
             }
         }
 
@@ -109,11 +138,18 @@ namespace CodeBase.Weapons
         protected override async UniTask<GameObject> GetProjectile()
         {
             var projectile = await _poolService.GetHeroProjectile(_projectileTypeId.ToString());
+
+            if (projectile == null)
+                return null;
+
             _heroWeaponStaticData = _staticDataService.ForHeroWeapon(_heroWeaponTypeId);
             _constructorService.ConstructHeroProjectile(projectile, _heroWeaponStaticData.ProjectileTypeId,
                 _heroWeaponStaticData.BlastTypeId, _heroWeaponTypeId);
             return projectile;
         }
+
+        protected override void ReturnUnused(GameObject projectile) =>
+            _poolService.ReturnHeroProjectile(_projectileTypeId.ToString(), projectile);
 
         protected override void Launch()
         {

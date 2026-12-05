@@ -88,8 +88,13 @@ namespace CodeBase.Hero
             if (!_progressData.WeaponsData.WeaponData.First(x => x.WeaponTypeId == heroWeaponTypeId).IsAvailable)
                 return;
 
-            GameObject weapon = _weaponsDictionary.First(x => x.Key == heroWeaponTypeId).Value;
-            weapon.GetComponent<HeroWeaponAppearance>().ReturnShotsVfx();
+            // Return the VFX of the weapons being hidden (before, only the newly selected weapon's
+            // VFX were returned, so the previous weapon's VFX leaked from the pool on every switch).
+            foreach (var keyValue in _weaponsDictionary)
+            {
+                if (keyValue.Key != heroWeaponTypeId)
+                    keyValue.Value.GetComponent<HeroWeaponAppearance>().ReturnShotsVfx();
+            }
 
             foreach (var keyValue in _weaponsDictionary)
                 keyValue.Value.SetActive(keyValue.Key == heroWeaponTypeId);

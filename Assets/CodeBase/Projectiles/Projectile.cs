@@ -17,6 +17,9 @@ namespace CodeBase.Projectiles
         {
             ProjectileTypeId = projectileTypeId;
             _projectileMovement = GetComponent<ProjectileMovement>();
+            // Construct runs on every reuse from the pool: re-subscribing without removing first
+            // made one stop return the object to the pool several times.
+            _projectileMovement.Stoped -= ReturnToRoot;
             _projectileMovement.Stoped += ReturnToRoot;
         }
 

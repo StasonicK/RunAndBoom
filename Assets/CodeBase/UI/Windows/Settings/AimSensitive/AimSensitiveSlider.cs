@@ -21,10 +21,11 @@ namespace CodeBase.UI.Windows.Settings.AimSensitive
             _slider.maxValue = Constants.MaxAimSliderValue;
         }
 
-        private void Start()
+        // Services are resolved lazily: LoadProgressData can run before Start (window hidden in the
+        // same frame it was created), and the settings data can be replaced when a new game starts.
+        private void ResolveServices()
         {
-            if (_settingsData == null)
-                _settingsData = AllServices.Container.Single<IPlayerProgressService>().SettingsData;
+            _settingsData = AllServices.Container.Single<IPlayerProgressService>().SettingsData;
 
             if (_saveLoadService == null)
                 _saveLoadService = AllServices.Container.Single<ISaveLoadService>();
@@ -38,17 +39,14 @@ namespace CodeBase.UI.Windows.Settings.AimSensitive
 
         private void ChangeValue(float value)
         {
-            _settingsData.SetAimSensitiveMultiplier(value);
+            ResolveServices();
             _saveLoadService.SaveAimValue(value);
         }
 
         public void LoadProgressData(ProgressData progressData)
         {
-            _settingsData.SetAimSensitiveMultiplier(_settingsData.AimSensitiveMultiplier);
-            ChangeSliderValue(_settingsData.AimSensitiveMultiplier);
+            ResolveServices();
+            _slider.SetValueWithoutNotify(_settingsData.AimSensitiveMultiplier);
         }
-
-        private void ChangeSliderValue(float value) =>
-            _slider.value = value;
     }
 }

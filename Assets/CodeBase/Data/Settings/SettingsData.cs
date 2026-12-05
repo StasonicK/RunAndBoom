@@ -72,6 +72,15 @@ namespace CodeBase.Data.Settings
             Language = language;
         }
 
+        // Saves made before the vertical/horizontal sliders were merged have no AimSensitiveMultiplier,
+        // and JsonUtility leaves it at 0, which makes the camera impossible to rotate.
+        public void Validate()
+        {
+            if (AimSensitiveMultiplier < Constants.MinAimSliderValue ||
+                AimSensitiveMultiplier > Constants.MaxAimSliderValue)
+                AimSensitiveMultiplier = Constants.InitialAimSliderValue;
+        }
+
         public void SetAimSensitiveMultiplier(float value)
         {
             if (AimSensitiveMultiplier == value)

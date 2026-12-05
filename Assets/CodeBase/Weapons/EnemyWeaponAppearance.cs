@@ -65,6 +65,16 @@ namespace CodeBase.Weapons
         protected override async void Launch()
         {
             GameObject projectile = await SetNewProjectile(_currentProjectileRespawn);
+
+            if (projectile == null)
+                return;
+
+            if (this == null || !_enabled)
+            {
+                ReturnUnused(projectile);
+                return;
+            }
+
             ProjectileMovement projectileMovement = projectile.GetComponent<ProjectileMovement>();
             TuneProjectileBeforeLaunch(projectile, projectileMovement);
         }
@@ -72,6 +82,16 @@ namespace CodeBase.Weapons
         protected override async void Launch(Vector3 targetPosition)
         {
             GameObject projectile = await SetNewProjectile(_currentProjectileRespawn, targetPosition);
+
+            if (projectile == null)
+                return;
+
+            if (this == null || !_enabled)
+            {
+                ReturnUnused(projectile);
+                return;
+            }
+
             ProjectileMovement projectileMovement = projectile.GetComponent<ProjectileMovement>();
             TuneProjectileBeforeLaunch(projectile, projectileMovement);
         }
@@ -79,12 +99,19 @@ namespace CodeBase.Weapons
         protected override async UniTask<GameObject> GetProjectile()
         {
             _projectile = await _poolService.GetEnemyProjectile(_projectileTypeId.ToString());
+
+            if (_projectile == null)
+                return null;
+
             _enemyStaticData = _staticDataService.ForEnemy(_enemyTypeId);
             _enemyWeaponStaticData = _staticDataService.ForEnemyWeapon(_enemyWeaponTypeId);
             _constructorService.ConstructEnemyProjectile(_projectile, _enemyStaticData.Damage,
                 _enemyWeaponStaticData.ProjectileTypeId);
             return _projectile;
         }
+
+        protected override void ReturnUnused(GameObject projectile) =>
+            _poolService.ReturnEnemyProjectile(_projectileTypeId.ToString(), projectile);
 
         protected override void PlayShootSound()
         {

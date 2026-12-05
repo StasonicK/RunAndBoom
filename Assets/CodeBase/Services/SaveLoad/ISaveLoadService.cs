@@ -12,7 +12,6 @@ namespace CodeBase.Services.SaveLoad
         void SaveMusicVolume(float value);
         void SaveSoundVolume(float value);
         void SaveLanguage(Language language);
-        void SaveVerticalAimValue(float value);
         void SaveAimValue(float value);
         void ClearProgressData();
 

@@ -64,12 +64,6 @@ namespace CodeBase.Services.SaveLoad
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
         }
 
-        public void SaveVerticalAimValue(float value)
-        {
-            _progressService.SettingsData.SetAimSensitiveMultiplier(value);
-            PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
-        }
-
         public void SaveAimValue(float value)
         {
             _progressService.SettingsData.SetAimSensitiveMultiplier(value);

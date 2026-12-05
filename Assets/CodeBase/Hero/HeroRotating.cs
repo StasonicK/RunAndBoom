@@ -1,3 +1,4 @@
+using CodeBase.Data.Settings;
 using CodeBase.Services.Input;
 using CodeBase.Services.PersistentProgress;
 using CodeBase.UI.Elements.Hud.MobileInputPanel.Joysticks;
@@ -19,6 +20,7 @@ namespace CodeBase.Hero
 
         private IInputService _inputService;
         private IPlayerProgressService _playerProgressService;
+        private SettingsData _settingsData;
         private LookJoystick _lookJoystick;
 
         private bool _isMobile;
@@ -36,10 +38,9 @@ namespace CodeBase.Hero
             _isMobile = false;
             _update = true;
 
+            _inputService.Looked -= OnDesktopLook;
             _inputService.Looked += OnDesktopLook;
-            _playerProgressService.SettingsData.AimSensitiveMultiplierChanged += UpdateSensitivity;
-
-            UpdateSensitivity();
+            SubscribeSensitivity();
         }
 
         public void ConstructMobilePlatform(LookJoystick lookJoystick, IPlayerProgressService playerProgressService)
@@ -49,9 +50,32 @@ namespace CodeBase.Hero
             _isMobile = true;
             _update = true;
 
-            _playerProgressService.SettingsData.AimSensitiveMultiplierChanged += UpdateSensitivity;
+            SubscribeSensitivity();
+        }
 
+        // One sensitivity value drives both horizontal and vertical rotation.
+        private void SubscribeSensitivity()
+        {
+            UnsubscribeSensitivity();
+            _settingsData = _playerProgressService.SettingsData;
+            _settingsData.AimSensitiveMultiplierChanged += UpdateSensitivity;
             UpdateSensitivity();
+        }
+
+        private void UnsubscribeSensitivity()
+        {
+            if (_settingsData != null)
+                _settingsData.AimSensitiveMultiplierChanged -= UpdateSensitivity;
+        }
+
+        // Settings data and the input service live for the whole session; the hero is recreated on every
+        // level, so without this each old hero stayed subscribed.
+        private void OnDestroy()
+        {
+            UnsubscribeSensitivity();
+
+            if (_inputService != null)
+                _inputService.Looked -= OnDesktopLook;
         }
 
         private void OnDesktopLook(Vector2 lookInput) =>
@@ -60,7 +84,7 @@ namespace CodeBase.Hero
         private void UpdateSensitivity()
         {
             float baseSensitivity = _isMobile ? _mobileBaseSensitivity : _desktopBaseSensitivity;
-            _sensitivity = _playerProgressService.SettingsData.AimSensitiveMultiplier * baseSensitivity;
+            _sensitivity = _settingsData.AimSensitiveMultiplier * baseSensitivity;
         }
 
         private void Start()

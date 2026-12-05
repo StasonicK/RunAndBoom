@@ -109,6 +109,16 @@ namespace CodeBase.Weapons
         {
             // Debug.Log("SetNewProjectile");
             GameObject projectile = await GetProjectile();
+
+            if (projectile == null)
+                return null;
+
+            if (respawn == null)
+            {
+                ReturnUnused(projectile);
+                return null;
+            }
+
             projectile.transform.SetParent(respawn);
             projectile.transform.localPosition = Vector3.zero;
             projectile.transform.rotation = respawn.rotation;
@@ -119,6 +129,16 @@ namespace CodeBase.Weapons
         protected async UniTask<GameObject> SetNewProjectile(Transform respawn, Vector3 targetPosition)
         {
             GameObject projectile = await GetProjectile();
+
+            if (projectile == null)
+                return null;
+
+            if (respawn == null)
+            {
+                ReturnUnused(projectile);
+                return null;
+            }
+
             projectile.transform.SetParent(respawn);
             projectile.transform.localPosition = Vector3.zero;
             projectile.transform.rotation = RotationTo(targetPosition, respawn.position);
@@ -147,6 +167,9 @@ namespace CodeBase.Weapons
             if (_projectileTypeId != null)
                 projectile.GetComponent<ProjectileTrail>().ShowTrail();
         }
+
+        // The weapon or its owner can be destroyed while waiting for the pool (scene reload, enemy death).
+        protected abstract void ReturnUnused(GameObject projectile);
 
         protected abstract void PlayShootSound();
 

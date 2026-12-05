@@ -35,7 +35,10 @@ namespace CodeBase.Projectiles.Movement
         private void OnEnable()
         {
             if (_speedItemData != null)
+            {
+                _speedItemData.LevelChanged -= ChangeSpeed;
                 _speedItemData.LevelChanged += ChangeSpeed;
+            }
         }
 
         private void OnDisable()
@@ -66,8 +69,12 @@ namespace CodeBase.Projectiles.Movement
 
         private void SetSpeed()
         {
+            if (_speedItemData != null)
+                _speedItemData.LevelChanged -= ChangeSpeed;
+
             _speedItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
                 x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Speed);
+            _speedItemData.LevelChanged -= ChangeSpeed;
             _speedItemData.LevelChanged += ChangeSpeed;
             ChangeSpeed();
         }

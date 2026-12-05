@@ -23,7 +23,10 @@ namespace CodeBase.UI.Windows.Settings.Audio
         private void OnDisable() =>
             Slider.onValueChanged.RemoveListener(ChangeValue);
 
-        private void Start()
+        private void Start() =>
+            ResolveServices();
+
+        private void ResolveServices()
         {
             if (SettingsData == null)
                 SettingsData = AllServices.Container.Single<IPlayerProgressService>().SettingsData;
@@ -32,8 +35,15 @@ namespace CodeBase.UI.Windows.Settings.Audio
                 SaveLoadService = AllServices.Container.Single<ISaveLoadService>();
         }
 
+        private void OnDestroy() =>
+            Unsubscribe();
+
         public void LoadProgressData(ProgressData progressData)
         {
+            Unsubscribe();
+            SettingsData = AllServices.Container.Single<IPlayerProgressService>().SettingsData;
+            ResolveServices();
+
             Subscribe();
             SwitchChanged();
             VolumeChanged();

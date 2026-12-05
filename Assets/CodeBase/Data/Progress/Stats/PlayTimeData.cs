@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 namespace CodeBase.Data.Progress.Stats
 {
@@ -6,9 +7,9 @@ namespace CodeBase.Data.Progress.Stats
     public class PlayTimeData
     {
         public float PlayTime;
-        private float _targetPlayTime;
+        [SerializeField] private float _targetPlayTime;
 
-        public float Ratio => _targetPlayTime / PlayTime;
+        public float Ratio => PlayTime > 0f ? _targetPlayTime / PlayTime : 0f;
 
         public PlayTimeData(int targetPlayTime)
         {

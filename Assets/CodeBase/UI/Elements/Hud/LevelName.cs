@@ -15,11 +15,24 @@ namespace CodeBase.UI.Elements.Hud
 
         public void LoadProgressData(ProgressData progressData)
         {
+            Unsubscribe();
             _levelNameData = progressData.WorldData.LevelNameData;
             _levelNameData.LevelChanged += SetLevel;
             _levelNameData.SectorChanged += SetSector;
             SetLevel();
             SetSector();
+        }
+
+        private void OnDestroy() =>
+            Unsubscribe();
+
+        private void Unsubscribe()
+        {
+            if (_levelNameData == null)
+                return;
+
+            _levelNameData.LevelChanged -= SetLevel;
+            _levelNameData.SectorChanged -= SetSector;
         }
 
         private void SetLevel()

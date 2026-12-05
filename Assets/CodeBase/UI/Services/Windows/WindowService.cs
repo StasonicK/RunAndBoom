@@ -94,7 +94,7 @@ namespace CodeBase.UI.Services.Windows
         {
             foreach (var vk in _windows)
             {
-                if (vk.Value.activeInHierarchy)
+                if (vk.Value != null && vk.Value.activeInHierarchy)
                     vk.Value.SetActive(false);
             }
 
@@ -105,8 +105,13 @@ namespace CodeBase.UI.Services.Windows
         {
             foreach (KeyValuePair<WindowId, GameObject> pair in _windows)
             {
-                WindowBase window = pair.Value?.GetComponent<WindowBase>();
-                window?.Hide();
+                if (pair.Value == null)
+                    continue;
+
+                WindowBase window = pair.Value.GetComponent<WindowBase>();
+
+                if (window != null)
+                    window.Hide();
             }
         }
 
@@ -114,7 +119,7 @@ namespace CodeBase.UI.Services.Windows
         {
             foreach (var vk in _windows)
             {
-                if (vk.Key != windowId && vk.Value.activeInHierarchy)
+                if (vk.Key != windowId && vk.Value != null && vk.Value.activeInHierarchy)
                     vk.Value.SetActive(false);
             }
         }
@@ -124,8 +129,17 @@ namespace CodeBase.UI.Services.Windows
 
         private T ShowWindow<T>(WindowId windowId) where T : WindowBase
         {
-            _windows.TryGetValue(windowId, out GameObject windowGameObject);
-            T window = windowGameObject?.GetComponent<T>();
+            if (!_windows.TryGetValue(windowId, out GameObject windowGameObject) || windowGameObject == null)
+            {
+                Debug.LogError($"[WindowService] Window {windowId} is not registered");
+                return null;
+            }
+
+            T window = windowGameObject.GetComponent<T>();
+
+            if (window == null)
+                return null;
+
             window.Show();
             return window;
         }
@@ -134,7 +148,7 @@ namespace CodeBase.UI.Services.Windows
         {
             foreach (var vk in _windows)
             {
-                if (vk.Key != windowId && vk.Value.activeInHierarchy)
+                if (vk.Key != windowId && vk.Value != null && vk.Value.activeInHierarchy)
                     return true;
             }
 

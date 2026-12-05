@@ -21,6 +21,9 @@ namespace CodeBase.Projectiles.Movement
         public override void Launch()
         {
             _rigidBody.isKinematic = false;
+            // A pooled grenade may keep the velocity of its previous flight.
+            _rigidBody.linearVelocity = Vector3.zero;
+            _rigidBody.angularVelocity = Vector3.zero;
             _rigidBody.AddForce(transform.forward * Speed * LaunchForce, ForceMode.Force);
             StartCoroutine(LaunchTime());
         }

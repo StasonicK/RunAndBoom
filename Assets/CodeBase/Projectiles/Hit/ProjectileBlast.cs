@@ -38,6 +38,7 @@ namespace CodeBase.Projectiles.Hit
         private HeroWeaponTypeId? _heroWeaponTypeId;
         private AudioSource _audioSource;
         private WaitForSeconds _waitForSecondsBlast;
+        private bool _exploded;
 
         private void Awake()
         {
@@ -53,15 +54,22 @@ namespace CodeBase.Projectiles.Hit
         public void OffCollider() =>
             _hitCollider.enabled = false;
 
-        public void OnCollider() =>
+        public void OnCollider()
+        {
+            _exploded = false;
             _hitCollider.enabled = transform;
+        }
 
         private void OnEnable()
         {
+            _exploded = false;
             HideBlast();
 
             if (_blastItemData != null)
+            {
+                _blastItemData.LevelChanged -= ChangeBlastSize;
                 _blastItemData.LevelChanged += ChangeBlastSize;
+            }
         }
 
         private void OnDisable()
@@ -72,12 +80,16 @@ namespace CodeBase.Projectiles.Hit
 
         private void OnTriggerEnter(Collider other)
         {
+            if (_exploded)
+                return;
+
             string targetTag = other.gameObject.tag;
 
             if (IsTargetTag(targetTag))
             {
                 if (_prefab != null)
                 {
+                    _exploded = true;
                     ShowBlast();
                     PlaySound();
                     Trail?.HideTrace();
@@ -98,9 +110,16 @@ namespace CodeBase.Projectiles.Hit
             _audioService = AllServices.Container.Single<IAudioService>();
 
             _prefab = prefab;
+            _baseBlastRadius = radius;
             _sphereRadius = radius;
             _damage = damage;
             _waitForSecondsBlast = new WaitForSeconds(BlastDuration);
+
+            if (_heroWeaponTypeId != null)
+            {
+                _progressData = AllServices.Container.Single<IPlayerProgressService>().ProgressData;
+                SetBlastSize();
+            }
         }
 
         private void PlaySound()
@@ -124,24 +143,37 @@ namespace CodeBase.Projectiles.Hit
 
         private void SetBlastSize()
         {
-            _blastItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
+            // Pooled projectiles are constructed many times: drop the old subscription first.
+            if (_blastItemData != null)
+                _blastItemData.LevelChanged -= ChangeBlastSize;
+
+            _blastItemData = _progressData?.WeaponsData?.UpgradesData?.UpgradeItemDatas?.FirstOrDefault(x =>
                 x.WeaponTypeId == _heroWeaponTypeId && x.UpgradeTypeId == UpgradeTypeId.BlastSize);
-            _blastItemData.LevelChanged += ChangeBlastSize;
+
+            if (_blastItemData != null)
+            {
+                _blastItemData.LevelChanged -= ChangeBlastSize;
+                _blastItemData.LevelChanged += ChangeBlastSize;
+            }
+
             ChangeBlastSize();
         }
 
         private void ChangeBlastSize()
         {
-            _blastItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
-                x.WeaponTypeId == _heroWeaponTypeId && x.UpgradeTypeId == UpgradeTypeId.BlastSize);
+            _blastRadiusRatio = BaseRatio;
 
-            if (_blastItemData.LevelTypeId == LevelTypeId.None)
-                _blastRadiusRatio = BaseRatio;
-            else
-                _blastRadiusRatio = _staticDataService
-                    .ForUpgradeLevelsInfo(_blastItemData.UpgradeTypeId, _blastItemData.LevelTypeId).Value;
+            if (_blastItemData != null && _blastItemData.LevelTypeId != LevelTypeId.None)
+            {
+                UpgradeLevelInfoStaticData levelInfo = _staticDataService?
+                    .ForUpgradeLevelsInfo(_blastItemData.UpgradeTypeId, _blastItemData.LevelTypeId);
 
-            _sphereRadius = _baseBlastRadius * _blastRadiusRatio;
+                if (levelInfo != null && levelInfo.Value > 0f)
+                    _blastRadiusRatio = levelInfo.Value;
+            }
+
+            float radius = _baseBlastRadius * _blastRadiusRatio;
+            _sphereRadius = radius > 0f ? radius : _baseBlastRadius;
         }
 
         private void ShowBlast(Vector3 point, Vector3 normal)

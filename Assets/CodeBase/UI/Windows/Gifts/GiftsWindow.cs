@@ -49,7 +49,6 @@ namespace CodeBase.UI.Windows.Gifts
             _addCoinsButton.gameObject.SetActive(Application.isEditor);
             _addCoinsButton.onClick.AddListener(ShowAds);
             Cursor.lockState = CursorLockMode.Confined;
-            GenerateItems();
 
             if (Application.isEditor)
                 return;
@@ -82,9 +81,6 @@ namespace CodeBase.UI.Windows.Gifts
             _nextScene = nextLevel;
             _toNextLevelButton.onClick.AddListener(ToNextLevel);
         }
-
-        private void GenerateItems() =>
-            _generator.Generate();
 
         protected override void AdsServiceInitializedSuccess()
         {

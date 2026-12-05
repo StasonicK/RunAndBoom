@@ -24,9 +24,19 @@ namespace CodeBase.UI.Elements.Hud
             _windowService = AllServices.Container.Single<IWindowService>();
             _inputService = AllServices.Container.Single<IInputService>();
             _settingsButton.gameObject.SetActive(_inputService is not DesktopInputService);
+            _settingsButton.onClick.AddListener(ShowSettingsWindow);
         }
 
-        private void ShowSettingsWindow(InputAction.CallbackContext callbackContext)
+        private void OnDestroy()
+        {
+            _settingsButton.onClick.RemoveListener(ShowSettingsWindow);
+            Off();
+        }
+
+        private void ShowSettingsWindow(InputAction.CallbackContext callbackContext) =>
+            ShowSettingsWindow();
+
+        private void ShowSettingsWindow()
         {
             enabled = false;
             _windowService.Show<SettingsWindow>(WindowId.Settings);
@@ -34,6 +44,7 @@ namespace CodeBase.UI.Elements.Hud
 
         public void On()
         {
+            _playerInput.Player.ESC.performed -= ShowSettingsWindow;
             _playerInput.Player.ESC.performed += ShowSettingsWindow;
             _playerInput.Enable();
         }

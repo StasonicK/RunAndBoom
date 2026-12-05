@@ -168,7 +168,7 @@ namespace CodeBase.UI.Windows.Common
             ShopAmmoStaticData maxShopAmmoStaticData =
                 _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, AmmoCountType.Max);
 
-            if (_money >= maxShopAmmoStaticData.Count)
+            if (_money >= maxShopAmmoStaticData.Cost)
             {
                 AddAmmo(weaponData.WeaponTypeId, AmmoCountType.Max, maxShopAmmoStaticData);
                 return;
@@ -177,7 +177,7 @@ namespace CodeBase.UI.Windows.Common
             ShopAmmoStaticData medShopAmmoStaticData =
                 _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, AmmoCountType.Medium);
 
-            if (_money >= medShopAmmoStaticData.Count)
+            if (_money >= medShopAmmoStaticData.Cost)
             {
                 AddAmmo(weaponData.WeaponTypeId, AmmoCountType.Medium, medShopAmmoStaticData);
                 return;
@@ -186,7 +186,7 @@ namespace CodeBase.UI.Windows.Common
             ShopAmmoStaticData minShopAmmoStaticData =
                 _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, AmmoCountType.Min);
 
-            if (_money >= minShopAmmoStaticData.Count)
+            if (_money >= minShopAmmoStaticData.Cost)
             {
                 AddAmmo(weaponData.WeaponTypeId, AmmoCountType.Min, minShopAmmoStaticData);
                 return;
@@ -340,7 +340,7 @@ namespace CodeBase.UI.Windows.Common
 
         protected void GenerateMoney()
         {
-            if (_availablePerks.Count != 0 && _shopItemsNumbers.Count != 0)
+            if (_moneyTypeIds.Count != 0 && _shopItemsNumbers.Count != 0)
             {
                 GameObject view = GetRandomShopItem();
 

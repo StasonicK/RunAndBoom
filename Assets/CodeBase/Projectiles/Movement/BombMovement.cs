@@ -22,6 +22,8 @@ namespace CodeBase.Projectiles.Movement
             StartCoroutine(LaunchTime());
 
             Rigidbody.isKinematic = false;
+            Rigidbody.linearVelocity = Vector3.zero;
+            Rigidbody.angularVelocity = Vector3.zero;
             Vector3 aim = _targetPosition - transform.position;
             float lenght = Vector3.Distance(_targetPosition, transform.position);
             float time = lenght / Speed;
@@ -30,7 +32,10 @@ namespace CodeBase.Projectiles.Movement
             Vector3 bombSpeed = aim.normalized * Speed;
             bombSpeed.y = antiGravity + deltaY;
             Rigidbody.linearVelocity = bombSpeed;
-            transform.forward = _targetPosition;
+
+            // The target is a position, not a direction: face the launch velocity instead.
+            if (bombSpeed.sqrMagnitude > Mathf.Epsilon)
+                transform.forward = bombSpeed.normalized;
         }
 
         public override void Stop()

@@ -139,9 +139,23 @@ namespace CodeBase.UI.Windows.Common
         {
             _windowService.ClearAll();
             ProgressData.AllStats.RestartedLevel();
+            CountRestartInSavedProgress();
             SoundInstance.StopRandomMusic();
             AllServices.Container.Single<IGameStateMachine>()
                 .Enter<LoadGameDataState, bool>(ProgressData.IsAsianMode);
+        }
+
+        // LoadGameDataState reloads the level-start progress from PlayerPrefs, which threw the restart
+        // counter away. Count it in that saved snapshot; mid-level changes (money, ammo) are still discarded.
+        private void CountRestartInSavedProgress()
+        {
+            ProgressData levelStart = _saveLoadService.LoadProgressData();
+
+            if (levelStart == null)
+                return;
+
+            levelStart.AllStats.RestartedLevel();
+            _saveLoadService.SaveProgressData(levelStart);
         }
 
         protected void InitializeAdsSDK()
@@ -174,22 +188,31 @@ namespace CodeBase.UI.Windows.Common
         protected void ShowSetValueError(string error)
         {
             Debug.Log($"ShowSetValueError {error}");
-            _leaderBoardService.OnSetValueError -= ShowSetValueError;
+            UnsubscribeSetValue();
         }
 
         protected void AddLevelResult()
         {
-            Debug.Log($"AddLevelResult {LevelStats.SceneId} {LevelStats.Score}");
+            // CurrentLevel is only set by ResultsWindow.AddData; the other windows left it at Initial,
+            // which posted a single level's score to the whole-game leaderboard.
+            SceneId level = CurrentLevel != SceneId.Initial ? CurrentLevel : LevelStats.SceneId;
+            Debug.Log($"AddLevelResult {level} {LevelStats.Score}");
+            UnsubscribeSetValue();
             _leaderBoardService.OnSetValueError += ShowSetValueError;
             SubscribeSetValueSuccess();
-            _leaderBoardService.SetValue(CurrentLevel.GetLeaderBoardName(ProgressData.IsAsianMode),
-                LevelStats.Score);
+            _leaderBoardService.SetValue(level.GetLeaderBoardName(ProgressData.IsAsianMode), LevelStats.Score);
         }
 
         protected void SuccessSetValue() =>
-            _leaderBoardService.OnSetValueSuccess -= SuccessSetValue;
+            UnsubscribeSetValue();
 
         protected virtual void SubscribeSetValueSuccess() =>
             _leaderBoardService.OnSetValueSuccess += SuccessSetValue;
+
+        protected virtual void UnsubscribeSetValue()
+        {
+            _leaderBoardService.OnSetValueError -= ShowSetValueError;
+            _leaderBoardService.OnSetValueSuccess -= SuccessSetValue;
+        }
     }
 }

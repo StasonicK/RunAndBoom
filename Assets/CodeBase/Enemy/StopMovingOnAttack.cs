@@ -27,15 +27,19 @@ namespace CodeBase.Enemy
 
         private void SwitchMovementOn(AnimatorState animatorState)
         {
-            if (animatorState == AnimatorState.Attack && _run)
+            if (animatorState == AnimatorState.Attack && _run && CanControlAgent())
                 _agent.isStopped = false;
         }
 
         private void SwitchMovementOff(AnimatorState animatorState)
         {
-            if (animatorState == AnimatorState.Attack && _run)
+            if (animatorState == AnimatorState.Attack && _run && CanControlAgent())
                 _agent.isStopped = true;
         }
+
+        // isStopped logs an error when the agent is disabled (e.g. a dead enemy) or off the NavMesh.
+        private bool CanControlAgent() =>
+            _agent != null && _agent.enabled && _agent.isOnNavMesh;
 
         public void On() =>
             _run = true;

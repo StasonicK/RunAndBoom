@@ -36,15 +36,11 @@ namespace CodeBase.Logic.Level
         {
             if (_checking && _offChechers)
             {
-                if (_open)
-                {
-                    OffEnemyCheckers();
+                bool cleared = _open;
+                OffEnemyCheckers();
+
+                if (cleared)
                     Cleared?.Invoke();
-                }
-                else
-                {
-                    OffEnemyCheckers();
-                }
             }
         }
 
@@ -52,9 +48,15 @@ namespace CodeBase.Logic.Level
         {
             _offChechers = false;
             _checking = true;
+            // The area counts as cleared unless a checker finds a living enemy during this check.
+            _open = true;
 
             foreach (EnemyChecker enemyChecker in _enemyCheckers)
+            {
+                // Re-enable so a restarted check resets the checker and sees overlapping enemies again.
+                enemyChecker.gameObject.SetActive(false);
                 enemyChecker.gameObject.SetActive(true);
+            }
 
             if (_offEnemyCheckersCoroutine != null)
                 StopCoroutine(_offEnemyCheckersCoroutine);

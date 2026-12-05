@@ -14,9 +14,18 @@ namespace CodeBase.UI.Elements.Hud
 
         public void LoadProgressData(ProgressData progressData)
         {
+            if (_moneyData != null)
+                _moneyData.MoneyChanged -= SetMoney;
+
             _moneyData = progressData.AllStats.AllMoney;
             _moneyData.MoneyChanged += SetMoney;
             SetMoney();
+        }
+
+        private void OnDestroy()
+        {
+            if (_moneyData != null)
+                _moneyData.MoneyChanged -= SetMoney;
         }
 
         private void SetMoney() =>

@@ -6,6 +6,7 @@ namespace CodeBase.Services.SaveLoad
     public interface ISaveLoadService : IService
     {
         void SaveProgressData();
+        void SaveProgressData(ProgressData progressData);
         void SaveSettingsData();
         void SaveMusicOn(bool musicOn);
         void SaveSoundOn(bool soundOn);

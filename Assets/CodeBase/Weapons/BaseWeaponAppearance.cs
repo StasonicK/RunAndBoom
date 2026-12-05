@@ -50,7 +50,7 @@ namespace CodeBase.Weapons
 
         protected WaitForSeconds _launchProjectileCooldown { get; private set; }
 
-        private void Awake()
+        protected virtual void Awake()
         {
             _audioSource = GetComponent<AudioSource>();
         }

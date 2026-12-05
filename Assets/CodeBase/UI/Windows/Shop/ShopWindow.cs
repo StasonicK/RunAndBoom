@@ -20,6 +20,7 @@ namespace CodeBase.UI.Windows.Shop
 
         private void OnEnable()
         {
+            _currentRefreshCount = 0;
             _skipButton.onClick.AddListener(CloseShop);
             _refreshButton.onClick.AddListener(GenerateShopItems);
             _generator.GenerationStarted += DisableRefreshButtons;
@@ -64,7 +65,7 @@ namespace CodeBase.UI.Windows.Shop
 
         private bool NeedShowRefreshButtons()
         {
-            if (_maxRefreshCount == Decimal.Zero || _maxRefreshCount == _currentRefreshCount)
+            if (_maxRefreshCount == Decimal.Zero || _currentRefreshCount >= _maxRefreshCount)
                 return false;
 
             return true;

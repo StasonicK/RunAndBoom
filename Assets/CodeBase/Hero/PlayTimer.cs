@@ -10,7 +10,7 @@ namespace CodeBase.Hero
         private bool _isPlaying;
         private float _playTime;
 
-        private void Start() =>
+        private void Awake() =>
             _progressService = AllServices.Container.Single<IPlayerProgressService>();
 
         private void OnEnable() =>
@@ -24,7 +24,7 @@ namespace CodeBase.Hero
 
         private void OnDisable()
         {
-            _progressService.ProgressData.AllStats.CurrentLevelStats.PlayTimeData.Add(_playTime);
+            _progressService?.ProgressData?.AllStats?.CurrentLevelStats?.PlayTimeData?.Add(_playTime);
             _isPlaying = false;
             _playTime = Constants.Zero;
         }

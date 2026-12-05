@@ -27,6 +27,11 @@ namespace CodeBase.Enemy
         private void RotateTowardsHero()
         {
             UpdatePositionToLookAt();
+
+            // The hero is straight above/below or at the same point: no flat direction to look at.
+            if (_directionToLook.sqrMagnitude < Mathf.Epsilon)
+                return;
+
             _targetRotation = TargetRotation(_directionToLook);
             transform.rotation = SmoothedRotation(transform.rotation, _targetRotation);
             transform.eulerAngles = new Vector3(0f, transform.eulerAngles.y, 0f);
@@ -35,7 +40,7 @@ namespace CodeBase.Enemy
         private void UpdatePositionToLookAt()
         {
             Vector3 positionDelta = _heroTransform.position - transform.position;
-            _directionToLook = new Vector3(positionDelta.x, transform.position.y, positionDelta.z).normalized;
+            _directionToLook = new Vector3(positionDelta.x, 0f, positionDelta.z).normalized;
         }
 
         private Quaternion TargetRotation(Vector3 position) =>

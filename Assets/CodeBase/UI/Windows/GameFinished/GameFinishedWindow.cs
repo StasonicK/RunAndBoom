@@ -34,7 +34,11 @@ namespace CodeBase.UI.Windows.GameFinished
         {
             _startNewStandardGameButton.onClick.RemoveListener(StartNewStandardDifficultyGame);
             _startNewAsianGameButton.onClick.RemoveListener(StartNewAsianDifficultyGame);
-            _leaderBoardService.OnInitializeSuccess -= RequestLeaderBoard;
+            if (_leaderBoardService != null)
+            {
+                _leaderBoardService.OnInitializeSuccess -= RequestLeaderBoard;
+                UnsubscribeSetValue();
+            }
         }
 
         public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
@@ -48,6 +52,12 @@ namespace CodeBase.UI.Windows.GameFinished
 
         protected override void SubscribeSetValueSuccess() =>
             _leaderBoardService.OnSetValueSuccess += AddGameResult;
+
+        protected override void UnsubscribeSetValue()
+        {
+            base.UnsubscribeSetValue();
+            _leaderBoardService.OnSetValueSuccess -= AddGameResult;
+        }
 
         private void StartNewStandardDifficultyGame()
         {
@@ -73,6 +83,7 @@ namespace CodeBase.UI.Windows.GameFinished
         {
             int allLevelsScore = ProgressData.AllStats.GetAllLevelsStats();
             Debug.Log($"AddGameResult {allLevelsScore}");
+            UnsubscribeSetValue();
             _leaderBoardService.OnSetValueError += ShowSetValueError;
             _leaderBoardService.OnSetValueSuccess += SuccessSetValue;
             _leaderBoardService.SetValue(SceneId.Initial.GetLeaderBoardName(ProgressData.IsAsianMode),

@@ -37,8 +37,11 @@ namespace CodeBase.UI
             }
             else
             {
-                SoundInstance.musicVolume = _playerProgressService.SettingsData.MusicVolume;
-                SoundInstance.GetMusicSource().volume = _playerProgressService.SettingsData.MusicVolume;
+                float musicVolume = _playerProgressService.SettingsData.MusicOn
+                    ? _playerProgressService.SettingsData.MusicVolume
+                    : Constants.Zero;
+                SoundInstance.musicVolume = musicVolume;
+                SoundInstance.GetMusicSource().volume = musicVolume;
             }
         }
     }

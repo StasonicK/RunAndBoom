@@ -64,7 +64,10 @@ namespace CodeBase.Hero
         private void OnEnable()
         {
             if (_runningItemData != null)
+            {
+                _runningItemData.LevelChanged -= ChangeSpeed;
                 _runningItemData.LevelChanged += ChangeSpeed;
+            }
         }
 
         private void OnDisable()
@@ -73,12 +76,20 @@ namespace CodeBase.Hero
                 _runningItemData.LevelChanged -= ChangeSpeed;
         }
 
+        private void OnDestroy()
+        {
+            // The input service lives for the whole session, the hero does not.
+            if (_inputService != null)
+                _inputService.Moved -= DesktopMove;
+        }
+
         public void ConstructDesktopPlatform(IStaticDataService staticDataService, DesktopInputService inputService)
         {
             _staticDataService = staticDataService;
             _inputService = inputService;
             _isMobile = false;
             _update = true;
+            _inputService.Moved -= DesktopMove;
             _inputService.Moved += DesktopMove;
         }
 
@@ -131,6 +142,9 @@ namespace CodeBase.Hero
 
         private void SetSpeed()
         {
+            if (_runningItemData != null)
+                _runningItemData.LevelChanged -= ChangeSpeed;
+
             _runningItemData = _perks.Find(x => x.PerkTypeId == PerkTypeId.Running);
             _runningItemData.LevelChanged += ChangeSpeed;
             ChangeSpeed();

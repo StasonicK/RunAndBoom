@@ -22,58 +22,78 @@ namespace CodeBase.Services.SaveLoad
             _gameFactory = gameFactory;
         }
 
+        // On WebGL PlayerPrefs reach IndexedDB only on Save() or a clean quit, and closing the tab
+        // isn't one, so every write is followed by PlayerPrefs.Save().
         public void SaveProgressData()
         {
             foreach (IProgressSaver progressWriter in _gameFactory.ProgressWriters)
                 progressWriter.UpdateProgressData(_progressService.ProgressData);
 
             PlayerPrefs.SetString(ProgressDataKey, _progressService.ProgressData.ToJson());
+            PlayerPrefs.Save();
             // PlayerPrefs.SetString(ProgressDataKey, _progressService.GameData.ProgressData.ToJson());
         }
 
-        public void SaveSettingsData() =>
+        public void SaveSettingsData()
+        {
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
+        }
+
+        public void SaveProgressData(ProgressData progressData)
+        {
+            PlayerPrefs.SetString(ProgressDataKey, progressData.ToJson());
+            PlayerPrefs.Save();
+        }
 
         public void SaveMusicOn(bool musicOn)
         {
             _progressService.SettingsData.SetMusicSwitch(musicOn);
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
         }
 
         public void SaveSoundOn(bool soundOn)
         {
             _progressService.SettingsData.SetSoundSwitch(soundOn);
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
         }
 
         public void SaveMusicVolume(float value)
         {
             _progressService.SettingsData.SetMusicVolume(value);
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
         }
 
         public void SaveSoundVolume(float value)
         {
             _progressService.SettingsData.SetSoundVolume(value);
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
         }
 
         public void SaveLanguage(Language language)
         {
             _progressService.SettingsData.SetLanguage(language);
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
         }
 
         public void SaveAimValue(float value)
         {
             _progressService.SettingsData.SetAimSensitiveMultiplier(value);
             PlayerPrefs.SetString(SettingsDataKey, _progressService.SettingsData.ToJson());
+            PlayerPrefs.Save();
         }
 
         public void ClearProgressData()
         {
             _progressService.ClearProgressData();
-            PlayerPrefs.DeleteAll();
+            // Only the progress: DeleteAll also wiped the player's settings (volume, language, sensitivity).
+            PlayerPrefs.DeleteKey(ProgressDataKey);
+            PlayerPrefs.Save();
         }
 
         public ProgressData LoadProgressData()

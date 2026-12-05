@@ -29,18 +29,14 @@ namespace CodeBase.UI.Elements.Hud.LeaderBoardButton
             WindowId.Settings,
             WindowId.Death,
             WindowId.Gifts,
-            WindowId.GameEnd,
+            WindowId.Result,
+            WindowId.LeaderBoard,
+            WindowId.Authorization,
             WindowId.GameEnd
         };
 
         private void OnEnable()
         {
-            _isTutorialVisible = true;
-            _button.gameObject.SetActive(_inputService is MobileInputService);
-
-            if (_inputService is MobileInputService)
-                _button.onClick.AddListener(CheckAuthorization);
-
             if (_windowService == null)
                 _windowService = AllServices.Container.Single<IWindowService>();
 
@@ -53,6 +49,12 @@ namespace CodeBase.UI.Elements.Hud.LeaderBoardButton
             if (_authorization == null)
                 _authorization = AllServices.Container.Single<IAuthorization>();
 
+            _isTutorialVisible = true;
+            _button.gameObject.SetActive(_inputService is MobileInputService);
+
+            if (_inputService is MobileInputService)
+                _button.onClick.AddListener(CheckAuthorization);
+
             _inputService.OnLeaderBoardButtonClick += ShowLeaderboardWindow;
         }
 
@@ -62,8 +64,9 @@ namespace CodeBase.UI.Elements.Hud.LeaderBoardButton
 
             if (_inputService is MobileInputService)
                 _button.onClick.RemoveListener(CheckAuthorization);
-            
+
             _inputService.OnLeaderBoardButtonClick -= ShowLeaderboardWindow;
+            _adsService.OnInitializeSuccess -= Authorize;
         }
 
         private void ShowLeaderboardWindow()
@@ -93,6 +96,8 @@ namespace CodeBase.UI.Elements.Hud.LeaderBoardButton
 
         private void Authorize()
         {
+            _adsService.OnInitializeSuccess -= Authorize;
+
             if (_authorization.IsAuthorized())
                 ToLeaderBoardWindow();
             else
@@ -101,6 +106,7 @@ namespace CodeBase.UI.Elements.Hud.LeaderBoardButton
 
         private void InitializeAds()
         {
+            _adsService.OnInitializeSuccess -= Authorize;
             _adsService.OnInitializeSuccess += Authorize;
             StartCoroutine(_adsService.Initialize());
         }

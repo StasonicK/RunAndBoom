@@ -26,7 +26,6 @@ namespace CodeBase.UI.Windows.Gifts
                 return;
 
             SetHighlightingVisibility(false);
-            GetMoney();
             InitializeEmptyData();
             CreateAllItems();
             GenerateAllItems();

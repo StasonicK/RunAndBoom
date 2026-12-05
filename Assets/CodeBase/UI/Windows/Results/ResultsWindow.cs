@@ -31,12 +31,6 @@ namespace CodeBase.UI.Windows.Results
         private void OnEnable()
         {
             _restartButton.onClick.AddListener(RestartLevel);
-
-            if (Application.isEditor || _leaderBoardService == null || ProgressData == null)
-                return;
-
-            _leaderBoardService.OnInitializeSuccess += RequestLeaderBoard;
-            InitializeLeaderBoard();
         }
 
         private void OnDisable()
@@ -44,7 +38,21 @@ namespace CodeBase.UI.Windows.Results
             _restartButton.onClick.RemoveListener(RestartLevel);
 
             if (_leaderBoardService != null)
+            {
                 _leaderBoardService.OnInitializeSuccess -= RequestLeaderBoard;
+                UnsubscribeSetValue();
+            }
+        }
+
+        // Called from ShowData, after AddData and CalculateScore, so the right level and score are posted.
+        private void SendResultToLeaderBoard()
+        {
+            if (Application.isEditor || _leaderBoardService == null || ProgressData == null)
+                return;
+
+            _leaderBoardService.OnInitializeSuccess -= RequestLeaderBoard;
+            _leaderBoardService.OnInitializeSuccess += RequestLeaderBoard;
+            InitializeLeaderBoard();
         }
 
         public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
@@ -55,6 +63,9 @@ namespace CodeBase.UI.Windows.Results
             CurrentLevel = currentLevel;
             _nextSceneId = nextLevel;
             _maxPrice = maxPrice;
+
+            _toNextWindowButton.onClick.RemoveListener(ToGameLeaderBoardWindow);
+            _toNextWindowButton.onClick.RemoveListener(ToGiftsWindow);
 
             if (_nextSceneId == SceneId.Initial)
                 _toNextWindowButton.onClick.AddListener(ToGameLeaderBoardWindow);
@@ -72,6 +83,7 @@ namespace CodeBase.UI.Windows.Results
             _restartsCount.text = $"{LevelStats.RestartsData.Count}";
             Debug.Log($"ShowData {LevelStats.SceneId} {LevelStats.Score}");
             _score.text = $"{LevelStats.Score}";
+            SendResultToLeaderBoard();
         }
 
         public void CalculateScore() =>

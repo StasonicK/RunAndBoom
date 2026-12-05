@@ -25,7 +25,14 @@ namespace CodeBase.UI.Elements.Hud.PerksPanel
             _activePerks = new Dictionary<PerkTypeId, PerkView>(_perkTypeIds.Count());
             _playerProgressService = AllServices.Container.Single<IPlayerProgressService>();
             ConstructPerks();
+            _progressData.PerksData.NewPerkAdded -= AddNewPerk;
             _progressData.PerksData.NewPerkAdded += AddNewPerk;
+        }
+
+        private void OnDestroy()
+        {
+            if (_progressData != null)
+                _progressData.PerksData.NewPerkAdded -= AddNewPerk;
         }
 
         private void ConstructPerks()

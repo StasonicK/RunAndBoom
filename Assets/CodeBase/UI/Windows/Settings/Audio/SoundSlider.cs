@@ -29,8 +29,8 @@
             if (SettingsData == null)
                 return;
 
-            SettingsData.SoundVolumeChanged += VolumeChanged;
-            SettingsData.SoundSwitchChanged += SwitchChanged;
+            SettingsData.SoundVolumeChanged -= VolumeChanged;
+            SettingsData.SoundSwitchChanged -= SwitchChanged;
         }
 
         protected override void VolumeChanged()

@@ -1,4 +1,5 @@
-﻿using CodeBase.Data;
+﻿using System.Collections;
+using CodeBase.Data;
 using CodeBase.Hero;
 using CodeBase.StaticData.Weapons;
 using CodeBase.UI.Elements.Hud;
@@ -20,9 +21,14 @@ namespace CodeBase.UI.Windows.Death
         private const int MIN_RPG_AMMO_COUNT = 2;
         private const int MIN_ROCKET_LAUNCHER_AMMO_COUNT = 3;
         private const int MIN_MORTAR_AMMO_COUNT = 1;
+        private const float RESTART_ENABLE_TIMEOUT = 3f;
+
+        private bool _isRewarded;
 
         private void OnEnable()
         {
+            _isRewarded = false;
+
             if (!Application.isEditor)
                 _restartButton.enabled = false;
 
@@ -33,11 +39,16 @@ namespace CodeBase.UI.Windows.Death
                 return;
 
             if (_adsService == null)
+            {
+                _restartButton.enabled = true;
                 return;
+            }
 
             _adsService.OnInitializeSuccess += AdsServiceInitializedSuccess;
-            _adsService.OnClosedVideoAd += RecoverForAds;
+            _adsService.OnRewardedAd += RecoverForAds;
+            _adsService.OnClosedVideoAd += AdClosed;
             _adsService.OnShowVideoAdError += ShowError;
+            StartCoroutine(CoroutineEnableRestartButton());
             InitializeAdsSDK();
         }
 
@@ -50,8 +61,16 @@ namespace CodeBase.UI.Windows.Death
                 return;
 
             _adsService.OnInitializeSuccess -= AdsServiceInitializedSuccess;
-            _adsService.OnClosedVideoAd -= RecoverForAds;
+            _adsService.OnRewardedAd -= RecoverForAds;
+            _adsService.OnClosedVideoAd -= AdClosed;
             _adsService.OnShowVideoAdError -= ShowError;
+        }
+
+        private IEnumerator CoroutineEnableRestartButton()
+        {
+            // The ads SDK has no initialization error callback: never keep Restart disabled forever.
+            yield return new WaitForSecondsRealtime(RESTART_ENABLE_TIMEOUT);
+            _restartButton.enabled = true;
         }
 
         public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
@@ -76,8 +95,12 @@ namespace CodeBase.UI.Windows.Death
             }
         }
 
-        private void ShowError(string message) =>
+        private void ShowError(string message)
+        {
             Debug.Log($"OnErrorFullScreen: {message}");
+            _restartButton.enabled = true;
+            SoundInstance.StartRandomMusic();
+        }
 
         private void Recover()
         {
@@ -88,8 +111,20 @@ namespace CodeBase.UI.Windows.Death
 
         private void RecoverForAds()
         {
-            Recover();
+            if (_isRewarded)
+                return;
+
+            _isRewarded = true;
+            RecoverHealth();
+            TryAddAmmo();
+        }
+
+        private void AdClosed()
+        {
             SoundInstance.StartRandomMusic();
+
+            if (_isRewarded)
+                Close();
         }
 
         private void RecoverHealth() =>

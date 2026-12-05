@@ -44,7 +44,10 @@ namespace CodeBase.Hero
         private void OnEnable()
         {
             if (_reloadingItemData != null)
+            {
+                _reloadingItemData.LevelChanged -= ChangeCooldown;
                 _reloadingItemData.LevelChanged += ChangeCooldown;
+            }
         }
 
         private void OnDisable()
@@ -73,8 +76,13 @@ namespace CodeBase.Hero
 
         private void SetCooldown()
         {
+            // Called on every weapon switch: drop the previous weapon's subscription first.
+            if (_reloadingItemData != null)
+                _reloadingItemData.LevelChanged -= ChangeCooldown;
+
             _reloadingItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
                 x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Reloading);
+            _reloadingItemData.LevelChanged -= ChangeCooldown;
             _reloadingItemData.LevelChanged += ChangeCooldown;
             ChangeCooldown();
         }
@@ -94,7 +102,10 @@ namespace CodeBase.Hero
         }
 
         private void StartCooldown() =>
-            _currentAttackCooldown = _baseCooldown;
+            _currentAttackCooldown = CurrentCooldown();
+
+        private float CurrentCooldown() =>
+            _cooldown > 0f ? _cooldown : _baseCooldown;
 
         private void GetCurrentWeaponObject(GameObject weaponPrefab, HeroWeaponStaticData heroWeaponStaticData,
             TrailStaticData trailStaticData)
@@ -111,7 +122,8 @@ namespace CodeBase.Hero
         {
             if (!CooldownUp())
             {
-                OnStartReloading?.Invoke(_currentAttackCooldown / _cooldown);
+                float cooldown = CurrentCooldown();
+                OnStartReloading?.Invoke(cooldown > 0f ? _currentAttackCooldown / cooldown : 0f);
                 _currentAttackCooldown -= Time.deltaTime;
                 _reloadingStoped = false;
             }

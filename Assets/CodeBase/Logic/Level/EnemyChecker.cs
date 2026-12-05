@@ -11,6 +11,13 @@ namespace CodeBase.Logic.Level
         private int _count;
         private float _currentTime;
 
+        // A checker is enabled once per check, so its state starts fresh for every check.
+        private void OnEnable()
+        {
+            _count = 0;
+            _currentTime = 0f;
+        }
+
         private void Update()
         {
             _currentTime += Time.deltaTime;
@@ -19,15 +26,10 @@ namespace CodeBase.Logic.Level
             {
                 _currentTime = 0f;
 
+                // Only report enemies. The area starts each check as open and any checker that
+                // found a living enemy closes it, so one checker can't overwrite another's result.
                 if (_count > 0)
-                {
                     _areaTriggersChecker.NotOpen();
-                    _count = 0;
-                }
-                else
-                {
-                    _areaTriggersChecker.Open();
-                }
             }
         }
 
@@ -40,10 +42,11 @@ namespace CodeBase.Logic.Level
             {
                 EnemyHealth enemyHealth = other.gameObject.GetComponentInParent<EnemyHealth>();
 
-                if (enemyHealth.Current > 0)
+                if (enemyHealth != null && enemyHealth.Current > 0)
+                {
                     _count++;
-                else
-                    _count = 0;
+                    _areaTriggersChecker.NotOpen();
+                }
             }
         }
     }

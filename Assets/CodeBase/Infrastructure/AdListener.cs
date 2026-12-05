@@ -29,7 +29,6 @@ namespace CodeBase.Infrastructure
         private void InitializeAdsService()
         {
             Debug.Log("InitializeAdsService");
-            _adsService.OnInitializeSuccess += SubscribeAdsEvents;
 
             if (_adsService.IsInitialized())
             {
@@ -38,6 +37,8 @@ namespace CodeBase.Infrastructure
             }
             else
             {
+                _adsService.OnInitializeSuccess -= SubscribeAdsEvents;
+                _adsService.OnInitializeSuccess += SubscribeAdsEvents;
                 StartCoroutine(_adsService.Initialize());
             }
         }
@@ -46,6 +47,9 @@ namespace CodeBase.Infrastructure
         {
             Debug.Log($"SubscribeAdsEvents");
             _adsService.OnInitializeSuccess -= SubscribeAdsEvents;
+            _adsService.OnOfflineInterstitialAd -= OnOfflineAd;
+            _adsService.OnClosedInterstitialAd -= AdClosed;
+            _adsService.OnShowInterstitialAdError -= ShowError;
             _adsService.OnOfflineInterstitialAd += OnOfflineAd;
             _adsService.OnClosedInterstitialAd += AdClosed;
             _adsService.OnShowInterstitialAdError += ShowError;
@@ -75,8 +79,10 @@ namespace CodeBase.Infrastructure
         private void ResumeGame()
         {
             SoundInstance.StartRandomMusic();
-            SoundInstance.musicVolume = _progressService.SettingsData.MusicVolume;
-            SoundInstance.GetMusicSource().volume = _progressService.SettingsData.MusicVolume;
+            // Respect the music switch: before, music came back at full volume after an ad even when muted.
+            float musicVolume = _progressService.SettingsData.MusicOn ? _progressService.SettingsData.MusicVolume : 0f;
+            SoundInstance.musicVolume = musicVolume;
+            SoundInstance.GetMusicSource().volume = musicVolume;
             Time.timeScale = Constants.TimeScaleResume;
         }
     }

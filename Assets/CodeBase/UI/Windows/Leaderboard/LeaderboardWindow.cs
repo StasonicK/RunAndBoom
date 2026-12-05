@@ -44,6 +44,7 @@ namespace CodeBase.UI.Windows.LeaderBoard
                 return;
             }
 
+            _leaderBoardService.OnInitializeSuccess -= RequestLeaderBoard;
             _leaderBoardService.OnInitializeSuccess += RequestLeaderBoard;
             InitializeLeaderBoard();
         }
@@ -53,8 +54,19 @@ namespace CodeBase.UI.Windows.LeaderBoard
             _closeButton.onClick.RemoveListener(Close);
             _toGameEndWindowButton.onClick.RemoveListener(ToGameEndWindow);
 
-            if (_adsService != null)
-                _adsService.OnInitializeSuccess -= RequestLeaderBoard;
+            if (_leaderBoardService == null)
+                return;
+
+            _leaderBoardService.OnInitializeSuccess -= RequestLeaderBoard;
+            UnsubscribeLeaderBoardData();
+        }
+
+        private void UnsubscribeLeaderBoardData()
+        {
+            _leaderBoardService.OnSuccessGetEntries -= FillLeaderBoard;
+            _leaderBoardService.OnSuccessGetEntry -= FillPlayerInfo;
+            _leaderBoardService.OnGetEntriesError -= ShowGetEntriesError;
+            _leaderBoardService.OnGetEntryError -= ShowGetEntryError;
         }
 
         public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
@@ -141,6 +153,7 @@ namespace CodeBase.UI.Windows.LeaderBoard
         private void GetLeaderBoardData()
         {
             // Debug.Log("RequestLeaderBoardData");
+            UnsubscribeLeaderBoardData();
             _leaderBoardService.OnSuccessGetEntries += FillLeaderBoard;
             _leaderBoardService.OnSuccessGetEntry += FillPlayerInfo;
             SceneId scene = ProgressData.AllStats.CurrentLevelStats.SceneId;

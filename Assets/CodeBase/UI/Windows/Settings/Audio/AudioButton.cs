@@ -33,7 +33,10 @@ namespace CodeBase.UI.Windows.Settings.Audio
                 _audioSource = GetComponent<AudioSource>();
         }
 
-        private void Start()
+        private void Start() =>
+            ResolveServices();
+
+        private void ResolveServices()
         {
             if (_settingsData == null)
                 _settingsData = AllServices.Container.Single<IPlayerProgressService>().SettingsData;
@@ -77,17 +80,31 @@ namespace CodeBase.UI.Windows.Settings.Audio
 
         public void LoadProgressData(ProgressData progressData)
         {
+            Unsubscribe();
+            _settingsData = AllServices.Container.Single<IPlayerProgressService>().SettingsData;
+            ResolveServices();
+
             _button.onClick.AddListener(ButtonPressed);
-
-            if (_settingsData == null)
-                return;
-
             _settingsData.SoundSwitchChanged += SwitchChanged;
             _settingsData.SoundVolumeChanged += VolumeChanged;
             VolumeChanged();
             SwitchChanged();
             SetSelection();
             ChangeImage();
+        }
+
+        private void OnDestroy() =>
+            Unsubscribe();
+
+        private void Unsubscribe()
+        {
+            _button.onClick.RemoveListener(ButtonPressed);
+
+            if (_settingsData == null)
+                return;
+
+            _settingsData.SoundSwitchChanged -= SwitchChanged;
+            _settingsData.SoundVolumeChanged -= VolumeChanged;
         }
 
         protected abstract void SwitchAudio();

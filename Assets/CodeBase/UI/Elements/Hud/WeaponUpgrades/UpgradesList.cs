@@ -28,10 +28,19 @@ namespace CodeBase.UI.Elements.Hud.WeaponUpgrades
 
         public void LoadProgressData(ProgressData progressData)
         {
+            if (_progressData != null)
+                _progressData.WeaponsData.UpgradesData.NewUpgradeAdded -= AddNewUpgrade;
+
             _progressData = progressData;
             _progressData.WeaponsData.UpgradesData.NewUpgradeAdded += AddNewUpgrade;
 
             ConstructUpgrades();
+        }
+
+        private void OnDestroy()
+        {
+            if (_progressData != null)
+                _progressData.WeaponsData.UpgradesData.NewUpgradeAdded -= AddNewUpgrade;
         }
 
         private void AddNewUpgrade(HeroWeaponTypeId heroWeaponTypeId, UpgradeItemData upgrade)

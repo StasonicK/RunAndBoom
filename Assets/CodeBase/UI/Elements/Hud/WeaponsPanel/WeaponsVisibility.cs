@@ -64,9 +64,18 @@ namespace CodeBase.UI.Elements.Hud.WeaponsPanel
 
         public void LoadProgressData(ProgressData progressData)
         {
+            if (_progressData != null)
+                _progressData.WeaponsData.SetAvailable -= Show;
+
             _progressData = progressData;
             _progressData.WeaponsData.SetAvailable += Show;
             ShowAvailable();
+        }
+
+        private void OnDestroy()
+        {
+            if (_progressData != null)
+                _progressData.WeaponsData.SetAvailable -= Show;
         }
 
         private void Show(HeroWeaponTypeId typeId) =>

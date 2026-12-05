@@ -18,6 +18,12 @@ namespace CodeBase.UI.Windows.Common
             _localizationService.LanguageChanged += ChangeText;
         }
 
+        private void OnDisable()
+        {
+            if (_localizationService != null)
+                _localizationService.LanguageChanged -= ChangeText;
+        }
+
         private void Start() =>
             ChangeText();
 

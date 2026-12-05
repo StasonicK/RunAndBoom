@@ -37,16 +37,28 @@ namespace CodeBase.Hero
         private void OnEnable()
         {
             if (_regenerationItemData != null)
+            {
+                _regenerationItemData.LevelChanged -= ChangeRegeneration;
                 _regenerationItemData.LevelChanged += ChangeRegeneration;
+            }
 
             if (_vampirismItemData != null)
+            {
+                _vampirismItemData.LevelChanged -= ChangeVampirism;
                 _vampirismItemData.LevelChanged += ChangeVampirism;
+            }
 
             if (_upMaxHealthItemData != null)
+            {
+                _upMaxHealthItemData.LevelChanged -= ChangeMaxHealth;
                 _upMaxHealthItemData.LevelChanged += ChangeMaxHealth;
+            }
 
             if (_armorItemData != null)
+            {
+                _armorItemData.LevelChanged -= ChangeArmor;
                 _armorItemData.LevelChanged += ChangeArmor;
+            }
         }
 
         private void OnDisable()
@@ -118,6 +130,9 @@ namespace CodeBase.Hero
 
         private void SetupUpHealth()
         {
+            if (_upMaxHealthItemData != null)
+                _upMaxHealthItemData.LevelChanged -= ChangeMaxHealth;
+
             _upMaxHealthItemData =
                 _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.UpMaxHealth);
             _upMaxHealthItemData.LevelChanged += ChangeMaxHealth;
@@ -135,6 +150,9 @@ namespace CodeBase.Hero
 
         private void SetupVampirism()
         {
+            if (_vampirismItemData != null)
+                _vampirismItemData.LevelChanged -= ChangeVampirism;
+
             _vampirismItemData =
                 _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Vampire);
             _vampirismItemData.LevelChanged += ChangeVampirism;
@@ -148,6 +166,9 @@ namespace CodeBase.Hero
 
         private void SetupRegeneration()
         {
+            if (_regenerationItemData != null)
+                _regenerationItemData.LevelChanged -= ChangeRegeneration;
+
             _regenerationItemData =
                 _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Regeneration);
             _regenerationItemData.LevelChanged += ChangeRegeneration;
@@ -202,6 +223,9 @@ namespace CodeBase.Hero
 
         private void SetupArmor()
         {
+            if (_armorItemData != null)
+                _armorItemData.LevelChanged -= ChangeArmor;
+
             _armorItemData = _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Armor);
             _armorItemData.LevelChanged += ChangeArmor;
             ChangeArmor();
@@ -230,6 +254,9 @@ namespace CodeBase.Hero
 
         public void TakeDamage(float damage)
         {
+            if (Current <= 0)
+                return;
+
             float result = (BaseRatio - _armorRatio) * damage;
             Current -= result;
             _progressData.HealthState.CurrentHp = Current;

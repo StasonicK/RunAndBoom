@@ -42,7 +42,7 @@ namespace CodeBase.UI.Windows.Authorization
         }
 
         public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.LeaderBoard, openSettings, mobileInput);
+            base.Construct(hero, WindowId.Authorization, openSettings, mobileInput);
 
         private void Authorize()
         {

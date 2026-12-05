@@ -50,18 +50,22 @@ namespace CodeBase.UI.Elements.Hud
 
         private void Stop()
         {
+            if (_rotationCoroutine != null)
+            {
+                StopCoroutine(_rotationCoroutine);
+                _rotationCoroutine = null;
+            }
+
             _reloadingImage.transform.eulerAngles = _startEulerAngles;
             _reloadingImage.gameObject.SetActive(false);
             _progressImage.gameObject.SetActive(false);
         }
 
-        private void Stop(GameObject o, HeroWeaponStaticData h, TrailStaticData t)
-        {
-            if (_rotationCoroutine != null)
-                StopCoroutine(_rotationCoroutine);
-
+        private void Stop(GameObject o, HeroWeaponStaticData h, TrailStaticData t) =>
             Stop();
-        }
+
+        private void OnDisable() =>
+            _rotationCoroutine = null;
 
         private IEnumerator CoroutineRotateImage()
         {

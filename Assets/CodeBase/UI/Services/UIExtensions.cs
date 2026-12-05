@@ -8,7 +8,7 @@ namespace CodeBase.UI.Services
         public static void ChangeImageAlpha(this Image image, float targetAlpha)
         {
             Color color = image.color;
-            image.color = new Color(color.r, color.g, color.g, targetAlpha);
+            image.color = new Color(color.r, color.g, color.b, targetAlpha);
         }
     }
 }

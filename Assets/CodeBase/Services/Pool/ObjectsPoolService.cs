@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using CodeBase.Infrastructure.AssetManagement;
 using CodeBase.StaticData.Projectiles;
 using CodeBase.StaticData.ShotVfxs;
@@ -24,16 +25,13 @@ namespace CodeBase.Services.Pool
         private const bool EnableDebugLog = false;
 
         private readonly IAssets _assets;
-        private readonly Dictionary<string, List<GameObject>> _activeHeroProjectiles = new();
-        private readonly Dictionary<string, List<GameObject>> _passiveHeroProjectiles = new();
-        private readonly Dictionary<string, List<GameObject>> _activeEnemyProjectiles = new();
-        private readonly Dictionary<string, List<GameObject>> _passiveEnemyProjectiles = new();
-        private readonly Dictionary<string, List<GameObject>> _activeShotVfxs = new();
-        private readonly Dictionary<string, List<GameObject>> _passiveShotVfxs = new();
+        private readonly Dictionary<Pools, Pool> _pools = new()
+        {
+            [Pools.HeroProjectiles] = new Pool(),
+            [Pools.EnemyProjectiles] = new Pool(),
+            [Pools.ShotVfxs] = new Pool(),
+        };
 
-        private Transform _enemyProjectilesRoot;
-        private Transform _heroProjectilesRoot;
-        private Transform _shotVfxsRoot;
         private UniTask _initialization;
         private bool _initializationStarted;
 
@@ -54,17 +52,24 @@ namespace CodeBase.Services.Pool
         }
 
         private bool RootsAlive() =>
-            _heroProjectilesRoot != null && _enemyProjectilesRoot != null && _shotVfxsRoot != null;
+            _pools.Values.All(pool => pool.Root != null);
 
         private async UniTask Initialize()
         {
-            ClearAll();
+            foreach (Pool pool in _pools.Values)
+                pool.Clear();
 
-            _heroProjectilesRoot = await InstantiateRoot(AssetAddresses.HeroProjectilesRoot);
-            _enemyProjectilesRoot = await InstantiateRoot(AssetAddresses.EnemyProjectilesRoot);
-            _shotVfxsRoot = await InstantiateRoot(AssetAddresses.ShotVfxsRoot);
+            _pools[Pools.HeroProjectiles].Root = await InstantiateRoot(AssetAddresses.HeroProjectilesRoot);
+            _pools[Pools.EnemyProjectiles].Root = await InstantiateRoot(AssetAddresses.EnemyProjectilesRoot);
+            _pools[Pools.ShotVfxs].Root = await InstantiateRoot(AssetAddresses.ShotVfxsRoot);
 
-            await UniTask.WhenAll(GenerateHeroProjectiles(), GenerateEnemyProjectiles(), GenerateShotVfxs());
+            await UniTask.WhenAll(
+                AddTypes(Pools.HeroProjectiles, InitialHeroProjectilesCapacity, ProjectileTypeId.Grenade,
+                    ProjectileTypeId.RpgRocket, ProjectileTypeId.RocketLauncherRocket, ProjectileTypeId.Bomb),
+                AddTypes(Pools.EnemyProjectiles, InitialEnemyProjectilesCapacity, ProjectileTypeId.PistolBullet,
+                    ProjectileTypeId.RifleBullet, ProjectileTypeId.Shot),
+                AddTypes(Pools.ShotVfxs, InitialVfxCapacity, ShotVfxTypeId.Grenade, ShotVfxTypeId.RpgRocket,
+                    ShotVfxTypeId.RocketLauncherRocket, ShotVfxTypeId.Bomb, ShotVfxTypeId.Bullet, ShotVfxTypeId.Shot));
         }
 
         private async UniTask<Transform> InstantiateRoot(string address)
@@ -82,34 +87,13 @@ namespace CodeBase.Services.Pool
             return root.transform;
         }
 
-        private UniTask GenerateEnemyProjectiles() =>
-            UniTask.WhenAll(
-                AddType(Pools.EnemyProjectiles, ProjectileTypeId.PistolBullet, InitialEnemyProjectilesCapacity),
-                AddType(Pools.EnemyProjectiles, ProjectileTypeId.RifleBullet, InitialEnemyProjectilesCapacity),
-                AddType(Pools.EnemyProjectiles, ProjectileTypeId.Shot, InitialEnemyProjectilesCapacity));
+        private UniTask AddTypes(Pools pool, int count, params Enum[] typeIds) =>
+            UniTask.WhenAll(typeIds.Select(typeId => AddType(pool, typeId.ToString(), count)));
 
-        private UniTask GenerateHeroProjectiles() =>
-            UniTask.WhenAll(
-                AddType(Pools.HeroProjectiles, ProjectileTypeId.Grenade, InitialHeroProjectilesCapacity),
-                AddType(Pools.HeroProjectiles, ProjectileTypeId.RpgRocket, InitialHeroProjectilesCapacity),
-                AddType(Pools.HeroProjectiles, ProjectileTypeId.RocketLauncherRocket, InitialHeroProjectilesCapacity),
-                AddType(Pools.HeroProjectiles, ProjectileTypeId.Bomb, InitialHeroProjectilesCapacity));
-
-        private UniTask GenerateShotVfxs() =>
-            UniTask.WhenAll(
-                AddType(Pools.ShotVfxs, ShotVfxTypeId.Grenade, InitialVfxCapacity),
-                AddType(Pools.ShotVfxs, ShotVfxTypeId.RpgRocket, InitialVfxCapacity),
-                AddType(Pools.ShotVfxs, ShotVfxTypeId.RocketLauncherRocket, InitialVfxCapacity),
-                AddType(Pools.ShotVfxs, ShotVfxTypeId.Bomb, InitialVfxCapacity),
-                AddType(Pools.ShotVfxs, ShotVfxTypeId.Bullet, InitialVfxCapacity),
-                AddType(Pools.ShotVfxs, ShotVfxTypeId.Shot, InitialVfxCapacity));
-
-        private async UniTask AddType(Pools pool, Enum typeId, int count)
+        private async UniTask AddType(Pools pool, string name, int count)
         {
-            string key = typeId.ToString();
-            List<GameObject> created = await CreateObjects(pool, key, count);
-            GetOrCreateList(PassiveOf(pool), key).AddRange(created);
-            GetOrCreateList(ActiveOf(pool), key);
+            List<GameObject> created = await CreateObjects(pool, name, count);
+            _pools[pool].Passive(name).AddRange(created);
         }
 
         public UniTask<GameObject> GetEnemyProjectile(string name) =>
@@ -135,8 +119,8 @@ namespace CodeBase.Services.Pool
             if (go == null)
                 return;
 
-            List<GameObject> passiveList = GetOrCreateList(PassiveOf(pool), name);
-            List<GameObject> activeList = GetOrCreateList(ActiveOf(pool), name);
+            List<GameObject> passiveList = _pools[pool].Passive(name);
+            List<GameObject> activeList = _pools[pool].Active(name);
 
             activeList.Remove(go);
 
@@ -146,7 +130,7 @@ namespace CodeBase.Services.Pool
                 passiveList.Add(go);
 
             go.SetActive(false);
-            go.transform.SetParent(RootOf(pool), false);
+            go.transform.SetParent(_pools[pool].Root, false);
 
             if (EnableDebugLog)
                 GameLog.Info($"[Pool Return] {name} -> Active: {activeList.Count}, Passive: {passiveList.Count}");
@@ -160,8 +144,8 @@ namespace CodeBase.Services.Pool
             // Callers may ask before the async warm-up has finished (common on WebGL).
             await _initialization;
 
-            List<GameObject> activeList = GetOrCreateList(ActiveOf(pool), name);
-            List<GameObject> passiveList = GetOrCreateList(PassiveOf(pool), name);
+            List<GameObject> activeList = _pools[pool].Active(name);
+            List<GameObject> passiveList = _pools[pool].Passive(name);
 
             GameObject obj = TakeAlive(passiveList);
 
@@ -223,7 +207,7 @@ namespace CodeBase.Services.Pool
         private async UniTask<GameObject> CreateObject(Pools pool, string name)
         {
             string assetAddress = AddressOf(pool, name);
-            Transform parent = RootOf(pool);
+            Transform parent = _pools[pool].Root;
 
             if (assetAddress == null || parent == null)
             {
@@ -245,16 +229,15 @@ namespace CodeBase.Services.Pool
 
         private void ReclaimAll()
         {
-            Reclaim(Pools.HeroProjectiles);
-            Reclaim(Pools.EnemyProjectiles);
-            Reclaim(Pools.ShotVfxs);
+            foreach (Pools pool in _pools.Keys)
+                Reclaim(pool);
         }
 
         private void Reclaim(Pools pool)
         {
-            foreach (KeyValuePair<string, List<GameObject>> pair in ActiveOf(pool))
+            foreach (KeyValuePair<string, List<GameObject>> pair in _pools[pool].ActiveByName)
             {
-                List<GameObject> passiveList = GetOrCreateList(PassiveOf(pool), pair.Key);
+                List<GameObject> passiveList = _pools[pool].Passive(pair.Key);
 
                 foreach (GameObject go in pair.Value)
                 {
@@ -262,7 +245,7 @@ namespace CodeBase.Services.Pool
                         continue;
 
                     go.SetActive(false);
-                    go.transform.SetParent(RootOf(pool), false);
+                    go.transform.SetParent(_pools[pool].Root, false);
                     passiveList.Add(go);
                 }
 
@@ -271,73 +254,57 @@ namespace CodeBase.Services.Pool
             }
         }
 
-        private void ClearAll()
-        {
-            _activeHeroProjectiles.Clear();
-            _passiveHeroProjectiles.Clear();
-            _activeEnemyProjectiles.Clear();
-            _passiveEnemyProjectiles.Clear();
-            _activeShotVfxs.Clear();
-            _passiveShotVfxs.Clear();
-        }
-
         private static string AddressOf(Pools pool, string name) =>
-            pool switch
+            (pool, name) switch
             {
-                Pools.HeroProjectiles when name == ProjectileTypeId.Grenade.ToString() => AssetAddresses.Grenade,
-                Pools.HeroProjectiles when name == ProjectileTypeId.RpgRocket.ToString() => AssetAddresses.RpgRocket,
-                Pools.HeroProjectiles when name == ProjectileTypeId.RocketLauncherRocket.ToString() =>
+                (Pools.HeroProjectiles, nameof(ProjectileTypeId.Grenade)) => AssetAddresses.Grenade,
+                (Pools.HeroProjectiles, nameof(ProjectileTypeId.RpgRocket)) => AssetAddresses.RpgRocket,
+                (Pools.HeroProjectiles, nameof(ProjectileTypeId.RocketLauncherRocket)) =>
                     AssetAddresses.RocketLauncherRocket,
-                Pools.HeroProjectiles when name == ProjectileTypeId.Bomb.ToString() => AssetAddresses.Bomb,
-                Pools.EnemyProjectiles when name == ProjectileTypeId.PistolBullet.ToString() =>
-                    AssetAddresses.PistolBullet,
-                Pools.EnemyProjectiles when name == ProjectileTypeId.RifleBullet.ToString() =>
-                    AssetAddresses.PistolBullet,
-                Pools.EnemyProjectiles when name == ProjectileTypeId.Shot.ToString() => AssetAddresses.Shot,
-                Pools.ShotVfxs when name == ShotVfxTypeId.Bullet.ToString() => AssetAddresses.BulletMuzzleFire,
-                Pools.ShotVfxs when name == ShotVfxTypeId.Shot.ToString() => AssetAddresses.ShotMuzzleFire,
-                Pools.ShotVfxs when name == ShotVfxTypeId.Grenade.ToString() => AssetAddresses.GrenadeMuzzleFire,
-                Pools.ShotVfxs when name == ShotVfxTypeId.RpgRocket.ToString() => AssetAddresses.RpgMuzzleFire,
-                Pools.ShotVfxs when name == ShotVfxTypeId.RocketLauncherRocket.ToString() =>
+                (Pools.HeroProjectiles, nameof(ProjectileTypeId.Bomb)) => AssetAddresses.Bomb,
+                (Pools.EnemyProjectiles, nameof(ProjectileTypeId.PistolBullet)) => AssetAddresses.PistolBullet,
+                // Rifles shoot the same bullet as pistols.
+                (Pools.EnemyProjectiles, nameof(ProjectileTypeId.RifleBullet)) => AssetAddresses.PistolBullet,
+                (Pools.EnemyProjectiles, nameof(ProjectileTypeId.Shot)) => AssetAddresses.Shot,
+                (Pools.ShotVfxs, nameof(ShotVfxTypeId.Bullet)) => AssetAddresses.BulletMuzzleFire,
+                (Pools.ShotVfxs, nameof(ShotVfxTypeId.Shot)) => AssetAddresses.ShotMuzzleFire,
+                (Pools.ShotVfxs, nameof(ShotVfxTypeId.Grenade)) => AssetAddresses.GrenadeMuzzleFire,
+                (Pools.ShotVfxs, nameof(ShotVfxTypeId.RpgRocket)) => AssetAddresses.RpgMuzzleFire,
+                (Pools.ShotVfxs, nameof(ShotVfxTypeId.RocketLauncherRocket)) =>
                     AssetAddresses.RocketLauncherMuzzleBlue,
-                Pools.ShotVfxs when name == ShotVfxTypeId.Bomb.ToString() => AssetAddresses.BombMuzzle,
+                (Pools.ShotVfxs, nameof(ShotVfxTypeId.Bomb)) => AssetAddresses.BombMuzzle,
                 _ => null
             };
 
-        private Transform RootOf(Pools pool) =>
-            pool switch
-            {
-                Pools.HeroProjectiles => _heroProjectilesRoot,
-                Pools.EnemyProjectiles => _enemyProjectilesRoot,
-                Pools.ShotVfxs => _shotVfxsRoot,
-                _ => null
-            };
-
-        private Dictionary<string, List<GameObject>> ActiveOf(Pools pool) =>
-            pool switch
-            {
-                Pools.HeroProjectiles => _activeHeroProjectiles,
-                Pools.EnemyProjectiles => _activeEnemyProjectiles,
-                _ => _activeShotVfxs
-            };
-
-        private Dictionary<string, List<GameObject>> PassiveOf(Pools pool) =>
-            pool switch
-            {
-                Pools.HeroProjectiles => _passiveHeroProjectiles,
-                Pools.EnemyProjectiles => _passiveEnemyProjectiles,
-                _ => _passiveShotVfxs
-            };
-
-        private static List<GameObject> GetOrCreateList(Dictionary<string, List<GameObject>> dict, string key)
+        // One kind of pooled objects: their root, and per object name the ones in use and the spare ones.
+        private class Pool
         {
-            if (!dict.TryGetValue(key, out List<GameObject> list))
+            public readonly Dictionary<string, List<GameObject>> ActiveByName = new();
+            private readonly Dictionary<string, List<GameObject>> _passiveByName = new();
+            public Transform Root;
+
+            public List<GameObject> Active(string name) =>
+                GetOrCreate(ActiveByName, name);
+
+            public List<GameObject> Passive(string name) =>
+                GetOrCreate(_passiveByName, name);
+
+            public void Clear()
             {
-                list = new List<GameObject>();
-                dict[key] = list;
+                ActiveByName.Clear();
+                _passiveByName.Clear();
             }
 
-            return list;
+            private static List<GameObject> GetOrCreate(Dictionary<string, List<GameObject>> lists, string name)
+            {
+                if (!lists.TryGetValue(name, out List<GameObject> list))
+                {
+                    list = new List<GameObject>();
+                    lists[name] = list;
+                }
+
+                return list;
+            }
         }
     }
 }

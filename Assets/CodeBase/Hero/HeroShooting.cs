@@ -80,8 +80,16 @@ namespace CodeBase.Hero
 
         private void TryShoot()
         {
-            if (!_canShoot)
+            if (!_canShoot || _heroWeaponAppearance == null)
                 return;
+
+            if (!_heroWeaponAppearance.IsLoaded)
+            {
+                // Projectiles are still on their way from the pool: skip this press without using
+                // ammo or starting the cooldown.
+                _heroWeaponAppearance.EnsureLoaded();
+                return;
+            }
 
             if (IsAvailableAmmo())
             // if (_inputService.IsAttackButtonUp() && IsAvailableAmmo())

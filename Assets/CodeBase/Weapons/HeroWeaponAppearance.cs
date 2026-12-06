@@ -39,6 +39,15 @@ namespace CodeBase.Weapons
             _heroReloading.OnStopReloading += ReadyToShoot;
         }
 
+        // On WebGL the pool hands projectiles out asynchronously and may need several frames to create
+        // more. Shooting before they arrive used to play the shot (sound, flash, ammo, cooldown) with
+        // nothing to launch.
+        public bool IsLoaded => !_filling && _projectiles.Count > 0;
+
+        // Starts loading if nothing is loaded or loading: a refill can be skipped while another one runs.
+        public void EnsureLoaded() =>
+            ReadyToShoot();
+
         private void InitializeSelectedWeapon(GameObject weaponPrefab, HeroWeaponStaticData weaponStaticData,
             TrailStaticData trailStaticData)
         {

@@ -15,9 +15,11 @@ namespace CodeBase.Services.Pool
     // up in whichever scene was active at that moment and were destroyed with it.
     public class ObjectsPoolService : IObjectsPoolService
     {
-        private const int InitialVfxCapacity = 1;
-        private const int InitialEnemyProjectilesCapacity = 1;
-        private const int InitialHeroProjectilesCapacity = 1;
+        // Projectiles stay out until they hit or their lifetime ends (up to 10 s), so several of a kind
+        // are in use at once. With 1 warmed-up object almost every shot had to wait for new ones.
+        private const int InitialVfxCapacity = 3;
+        private const int InitialEnemyProjectilesCapacity = 10;
+        private const int InitialHeroProjectilesCapacity = 5;
         private const int AdditionalCount = 5;
         private const bool EnableDebugLog = false;
 

@@ -83,23 +83,17 @@ namespace CodeBase.Projectiles
 
         private void ReturnToRoot()
         {
-            switch (ProjectileTypeId)
-            {
-                case ProjectileTypeId.PistolBullet:
-                case ProjectileTypeId.RifleBullet:
-                case ProjectileTypeId.Shot:
-                    _objectsPoolService.ReturnEnemyProjectile(ProjectileTypeId.ToString(), gameObject);
-                    break;
+            string poolKey = ProjectileTypeId.ToString();
 
-                case ProjectileTypeId.None:
-                case ProjectileTypeId.Grenade:
-                case ProjectileTypeId.RocketLauncherRocket:
-                case ProjectileTypeId.RpgRocket:
-                case ProjectileTypeId.Bomb:
-                default:
-                    _objectsPoolService.ReturnHeroProjectile(ProjectileTypeId.ToString(), gameObject);
-                    break;
-            }
+            if (IsEnemyProjectile(ProjectileTypeId))
+                _objectsPoolService.ReturnEnemyProjectile(poolKey, gameObject);
+            else
+                _objectsPoolService.ReturnHeroProjectile(poolKey, gameObject);
         }
+
+        private static bool IsEnemyProjectile(ProjectileTypeId typeId) =>
+            typeId == ProjectileTypeId.PistolBullet
+            || typeId == ProjectileTypeId.RifleBullet
+            || typeId == ProjectileTypeId.Shot;
     }
 }

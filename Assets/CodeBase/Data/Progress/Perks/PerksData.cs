@@ -17,30 +17,7 @@ namespace CodeBase.Data.Progress.Perks
             int count = DataExtensions.GetValues<PerkTypeId>().Count();
             Perks = new List<PerkItemData>(count);
 
-            // FillTestData();
             FillEmptyData();
-        }
-
-        private void FillTestData()
-        {
-            PerkItemData armor = new PerkItemData(PerkTypeId.Armor);
-            Perks.Add(armor);
-
-            PerkItemData regeneration = new PerkItemData(PerkTypeId.Regeneration);
-            regeneration.Up();
-            Perks.Add(regeneration);
-
-            PerkItemData running = new PerkItemData(PerkTypeId.Running);
-            running.Up();
-            running.Up();
-            Perks.Add(running);
-
-            PerkItemData vampire = new PerkItemData(PerkTypeId.Vampire);
-            Perks.Add(vampire);
-
-            PerkItemData maxHealth = new PerkItemData(PerkTypeId.UpMaxHealth);
-            maxHealth.Up();
-            Perks.Add(maxHealth);
         }
 
         private void FillEmptyData()
@@ -58,9 +35,12 @@ namespace CodeBase.Data.Progress.Perks
             Perks.Add(maxHealth);
         }
 
+        public PerkItemData Get(PerkTypeId typeId) =>
+            Perks.First(x => x.PerkTypeId == typeId);
+
         public void LevelUp(PerkTypeId typeId)
         {
-            PerkItemData perkItemData = Perks.First(x => x.PerkTypeId == typeId);
+            PerkItemData perkItemData = Get(typeId);
 
             if (perkItemData.LevelTypeId == LevelTypeId.Level_3)
                 return;
@@ -73,7 +53,7 @@ namespace CodeBase.Data.Progress.Perks
 
         public PerkItemData GetNextLevelPerk(PerkTypeId typeId)
         {
-            PerkItemData perk = Perks.First(x => x.PerkTypeId == typeId);
+            PerkItemData perk = Get(typeId);
             LevelTypeId nextLevel = perk.GetNextLevel();
             return new PerkItemData(perk.PerkTypeId, nextLevel);
         }

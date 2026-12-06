@@ -115,26 +115,18 @@ namespace CodeBase.Weapons
 
         protected override void PlayShootSound()
         {
-            switch (_enemyWeaponTypeId)
+            ShotSoundId? soundId = _enemyWeaponTypeId switch
             {
-                case EnemyWeaponTypeId.None:
-                    break;
-                case EnemyWeaponTypeId.Pistol:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotPistol, transform, _audioSource);
-                    break;
-                case EnemyWeaponTypeId.Shotgun:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotShotgun, transform, _audioSource);
-                    break;
-                case EnemyWeaponTypeId.SniperRifle:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotSr, transform, _audioSource);
-                    break;
-                case EnemyWeaponTypeId.SMG:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotSmg, transform, _audioSource);
-                    break;
-                case EnemyWeaponTypeId.MG:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotMg, transform, _audioSource);
-                    break;
-            }
+                EnemyWeaponTypeId.Pistol => ShotSoundId.ShotPistol,
+                EnemyWeaponTypeId.Shotgun => ShotSoundId.ShotShotgun,
+                EnemyWeaponTypeId.SniperRifle => ShotSoundId.ShotSr,
+                EnemyWeaponTypeId.SMG => ShotSoundId.ShotSmg,
+                EnemyWeaponTypeId.MG => ShotSoundId.ShotMg,
+                _ => null
+            };
+
+            if (soundId != null)
+                _audioService.LaunchShotSound(soundId.Value, transform, _audioSource);
         }
     }
 }

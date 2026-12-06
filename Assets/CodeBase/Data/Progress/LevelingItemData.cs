@@ -15,43 +15,33 @@ namespace CodeBase.Data.Progress
             LevelTypeId = LevelTypeId.None;
         }
 
+        // Subscribes once: pooled and reloaded objects subscribe again on every setup, so drop any
+        // earlier subscription of the same handler first.
+        public void ListenLevelChanged(Action handler)
+        {
+            LevelChanged -= handler;
+            LevelChanged += handler;
+        }
+
         protected void Up()
         {
-            switch (LevelTypeId)
-            {
-                case LevelTypeId.None:
-                    LevelTypeId = LevelTypeId.Level_1;
-                    LevelChanged?.Invoke();
-                    break;
-                case LevelTypeId.Level_1:
-                    LevelTypeId = LevelTypeId.Level_2;
-                    LevelChanged?.Invoke();
-                    break;
-                case LevelTypeId.Level_2:
-                    LevelTypeId = LevelTypeId.Level_3;
-                    LevelChanged?.Invoke();
-                    break;
-            }
+            LevelTypeId nextLevel = GetNextLevel();
+
+            if (nextLevel == LevelTypeId.None)
+                return;
+
+            LevelTypeId = nextLevel;
+            LevelChanged?.Invoke();
         }
 
-        protected LevelTypeId GetNextLevel()
-        {
-            LevelTypeId nextLevel = LevelTypeId.None;
-
-            switch (LevelTypeId)
+        // None after the last level.
+        protected LevelTypeId GetNextLevel() =>
+            LevelTypeId switch
             {
-                case LevelTypeId.None:
-                    nextLevel = LevelTypeId.Level_1;
-                    break;
-                case LevelTypeId.Level_1:
-                    nextLevel = LevelTypeId.Level_2;
-                    break;
-                case LevelTypeId.Level_2:
-                    nextLevel = LevelTypeId.Level_3;
-                    break;
-            }
-
-            return nextLevel;
-        }
+                LevelTypeId.None => LevelTypeId.Level_1,
+                LevelTypeId.Level_1 => LevelTypeId.Level_2,
+                LevelTypeId.Level_2 => LevelTypeId.Level_3,
+                _ => LevelTypeId.None
+            };
     }
 }

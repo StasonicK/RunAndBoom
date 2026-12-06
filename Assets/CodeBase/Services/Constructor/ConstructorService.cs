@@ -39,79 +39,36 @@ namespace CodeBase.Services.Constructor
             parts.Trail.Construct(trailStaticData);
         }
 
+        // Sets up newProjectile as the same kind of projectile as projectile.
         public void ConstructProjectileLike(GameObject projectile, GameObject newProjectile)
         {
             ProjectileTypeId projectileTypeId = projectile.GetComponent<Projectile>().ProjectileTypeId;
-            Projectile newParts = newProjectile.GetComponent<Projectile>();
-            ProjectileStaticData projectileStaticData;
-            BlastStaticData blastStaticData;
-            TrailStaticData trailStaticData;
 
             switch (projectileTypeId)
             {
                 case ProjectileTypeId.PistolBullet:
-                    newParts.Construct(projectileTypeId);
-                    newParts.Movement
-                        .Construct(projectileTypeId);
-                    break;
                 case ProjectileTypeId.RifleBullet:
-                    newParts.Construct(projectileTypeId);
-                    newParts.Movement
-                        .Construct(projectileTypeId);
-                    break;
                 case ProjectileTypeId.Shot:
+                    Projectile newParts = newProjectile.GetComponent<Projectile>();
                     newParts.Construct(projectileTypeId);
-                    newParts.Movement
-                        .Construct(projectileTypeId);
+                    newParts.Movement.Construct(projectileTypeId);
                     break;
                 case ProjectileTypeId.Grenade:
-                    projectileStaticData = _staticDataService.ForProjectile(projectileTypeId);
-                    blastStaticData = _staticDataService.ForBlast(BlastTypeId.Grenade);
-                    trailStaticData = _staticDataService.ForTrail(projectileStaticData.TrailTypeId);
-                    newParts.Construct(projectileTypeId);
-                    newParts.Movement
-                        .Construct(projectileTypeId, HeroWeaponTypeId.GrenadeLauncher);
-                    newParts.Blast
-                        .Construct(blastStaticData.Prefab, blastStaticData.Radius, blastStaticData.Damage,
-                            HeroWeaponTypeId.GrenadeLauncher);
-                    newParts.Trail.Construct(trailStaticData);
+                    ConstructHeroProjectile(newProjectile, projectileTypeId, BlastTypeId.Grenade,
+                        HeroWeaponTypeId.GrenadeLauncher);
                     break;
                 case ProjectileTypeId.RpgRocket:
-                    projectileStaticData = _staticDataService.ForProjectile(projectileTypeId);
-                    blastStaticData = _staticDataService.ForBlast(BlastTypeId.RpgRocket);
-                    trailStaticData = _staticDataService.ForTrail(projectileStaticData.TrailTypeId);
-                    newParts.Construct(projectileTypeId);
-                    newParts.Movement
-                        .Construct(projectileTypeId, HeroWeaponTypeId.RPG);
-                    newParts.Blast.Construct(blastStaticData.Prefab,
-                        blastStaticData.Radius, blastStaticData.Damage, HeroWeaponTypeId.RPG);
-                    newParts.Trail.Construct(trailStaticData);
+                    ConstructHeroProjectile(newProjectile, projectileTypeId, BlastTypeId.RpgRocket,
+                        HeroWeaponTypeId.RPG);
                     break;
                 case ProjectileTypeId.RocketLauncherRocket:
-                    projectileStaticData = _staticDataService.ForProjectile(projectileTypeId);
-                    blastStaticData = _staticDataService.ForBlast(BlastTypeId.RocketLauncherRocket);
-                    trailStaticData = _staticDataService.ForTrail(projectileStaticData.TrailTypeId);
-                    newParts.Construct(projectileTypeId);
-                    newParts.Movement
-                        .Construct(projectileTypeId, HeroWeaponTypeId.RocketLauncher);
-                    newParts.Blast
-                        .Construct(blastStaticData.Prefab, blastStaticData.Radius, blastStaticData.Damage,
-                            HeroWeaponTypeId.RocketLauncher);
-                    newParts.Trail.Construct(trailStaticData);
+                    ConstructHeroProjectile(newProjectile, projectileTypeId, BlastTypeId.RocketLauncherRocket,
+                        HeroWeaponTypeId.RocketLauncher);
                     break;
                 case ProjectileTypeId.Bomb:
-                    projectileStaticData = _staticDataService.ForProjectile(projectileTypeId);
-                    blastStaticData = _staticDataService.ForBlast(BlastTypeId.Bomb);
-                    trailStaticData = _staticDataService.ForTrail(projectileStaticData.TrailTypeId);
-                    newParts.Construct(projectileTypeId);
-                    newParts.Movement.Construct(projectileTypeId,
+                    ConstructHeroProjectile(newProjectile, projectileTypeId, BlastTypeId.Bomb,
                         HeroWeaponTypeId.Mortar);
-                    newParts.Blast
-                        .Construct(blastStaticData.Prefab, blastStaticData.Radius, blastStaticData.Damage,
-                            HeroWeaponTypeId.Mortar);
-                    newParts.Trail.Construct(trailStaticData);
                     break;
-                case ProjectileTypeId.None: break;
             }
         }
     }

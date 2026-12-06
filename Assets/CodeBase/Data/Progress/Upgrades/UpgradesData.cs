@@ -61,10 +61,12 @@ namespace CodeBase.Data.Progress.Upgrades
                 x.WeaponTypeId == weaponTypeId && x.UpgradeTypeId == upgradeTypeId &&
                 x.LevelTypeId != LevelTypeId.None);
 
+        public UpgradeItemData Get(HeroWeaponTypeId weaponTypeId, UpgradeTypeId upgradeTypeId) =>
+            UpgradeItemDatas.First(x => x.WeaponTypeId == weaponTypeId && x.UpgradeTypeId == upgradeTypeId);
+
         public void LevelUp(HeroWeaponTypeId weaponTypeId, UpgradeTypeId upgradeTypeId)
         {
-            UpgradeItemData upgrade =
-                UpgradeItemDatas.First(x => x.WeaponTypeId == weaponTypeId && x.UpgradeTypeId == upgradeTypeId);
+            UpgradeItemData upgrade = Get(weaponTypeId, upgradeTypeId);
 
             if (upgrade.LevelTypeId == LevelTypeId.Level_3)
                 return;
@@ -77,8 +79,7 @@ namespace CodeBase.Data.Progress.Upgrades
 
         public UpgradeItemData GetNextLevelUpgrade(HeroWeaponTypeId weaponTypeId, UpgradeTypeId upgradeTypeId)
         {
-            UpgradeItemData upgrade =
-                UpgradeItemDatas.First(x => x.WeaponTypeId == weaponTypeId && x.UpgradeTypeId == upgradeTypeId);
+            UpgradeItemData upgrade = Get(weaponTypeId, upgradeTypeId);
             LevelTypeId nextLevel = upgrade.GetNextLevel();
             return new UpgradeItemData(upgrade.WeaponTypeId, upgrade.UpgradeTypeId, nextLevel);
         }

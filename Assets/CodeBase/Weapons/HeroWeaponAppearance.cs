@@ -118,21 +118,17 @@ namespace CodeBase.Weapons
 
         protected override void PlayShootSound()
         {
-            switch (_heroWeaponTypeId)
+            ShotSoundId? soundId = _heroWeaponTypeId switch
             {
-                case HeroWeaponTypeId.GrenadeLauncher:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotGl, transform, _audioSource);
-                    break;
-                case HeroWeaponTypeId.RPG:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotRpg, transform, _audioSource);
-                    break;
-                case HeroWeaponTypeId.RocketLauncher:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotRl, transform, _audioSource);
-                    break;
-                case HeroWeaponTypeId.Mortar:
-                    _audioService.LaunchShotSound(ShotSoundId.ShotMortar, transform, _audioSource);
-                    break;
-            }
+                HeroWeaponTypeId.GrenadeLauncher => ShotSoundId.ShotGl,
+                HeroWeaponTypeId.RPG => ShotSoundId.ShotRpg,
+                HeroWeaponTypeId.RocketLauncher => ShotSoundId.ShotRl,
+                HeroWeaponTypeId.Mortar => ShotSoundId.ShotMortar,
+                _ => null
+            };
+
+            if (soundId != null)
+                _audioService.LaunchShotSound(soundId.Value, transform, _audioSource);
         }
 
         protected override async UniTask<GameObject> GetProjectile()

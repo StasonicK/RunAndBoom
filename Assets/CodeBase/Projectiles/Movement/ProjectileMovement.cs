@@ -37,11 +37,7 @@ namespace CodeBase.Projectiles.Movement
 
         private void OnEnable()
         {
-            if (_speedItemData != null)
-            {
-                _speedItemData.LevelChanged -= ChangeSpeed;
-                _speedItemData.LevelChanged += ChangeSpeed;
-            }
+            _speedItemData?.ListenLevelChanged(ChangeSpeed);
         }
 
         private void OnDisable()
@@ -81,25 +77,18 @@ namespace CodeBase.Projectiles.Movement
                 if (_speedItemData != null)
                     _speedItemData.LevelChanged -= ChangeSpeed;
 
-                _speedItemData = upgrades.First(x =>
-                    x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Speed);
+                _speedItemData = _progressData.WeaponsData.UpgradesData.Get(_weaponTypeId.Value, UpgradeTypeId.Speed);
                 _speedItemWeapon = _weaponTypeId;
                 _speedItemSource = upgrades;
             }
 
-            _speedItemData.LevelChanged -= ChangeSpeed;
-            _speedItemData.LevelChanged += ChangeSpeed;
+            _speedItemData.ListenLevelChanged(ChangeSpeed);
             ChangeSpeed();
         }
 
         private void ChangeSpeed()
         {
-            if (_speedItemData.LevelTypeId == LevelTypeId.None)
-                _speedRatio = BaseRatio;
-            else
-                _speedRatio = _staticDataService
-                    .ForUpgradeLevelsInfo(_speedItemData.UpgradeTypeId, _speedItemData.LevelTypeId).Value;
-
+            _speedRatio = _staticDataService.UpgradeValue(_speedItemData, BaseRatio);
             Speed = _baseSpeed * _speedRatio;
         }
 

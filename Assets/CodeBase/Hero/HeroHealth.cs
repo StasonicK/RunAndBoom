@@ -36,32 +36,16 @@ namespace CodeBase.Hero
 
         private void OnEnable()
         {
-            if (_regenerationItemData != null)
-            {
-                _regenerationItemData.LevelChanged -= ChangeRegeneration;
-                _regenerationItemData.LevelChanged += ChangeRegeneration;
-            }
-
-            if (_vampirismItemData != null)
-            {
-                _vampirismItemData.LevelChanged -= ChangeVampirism;
-                _vampirismItemData.LevelChanged += ChangeVampirism;
-            }
-
-            if (_upMaxHealthItemData != null)
-            {
-                _upMaxHealthItemData.LevelChanged -= ChangeMaxHealth;
-                _upMaxHealthItemData.LevelChanged += ChangeMaxHealth;
-            }
-
-            if (_armorItemData != null)
-            {
-                _armorItemData.LevelChanged -= ChangeArmor;
-                _armorItemData.LevelChanged += ChangeArmor;
-            }
+            _regenerationItemData?.ListenLevelChanged(ChangeRegeneration);
+            _vampirismItemData?.ListenLevelChanged(ChangeVampirism);
+            _upMaxHealthItemData?.ListenLevelChanged(ChangeMaxHealth);
+            _armorItemData?.ListenLevelChanged(ChangeArmor);
         }
 
-        private void OnDisable()
+        private void OnDisable() =>
+            UnsubscribePerks();
+
+        private void UnsubscribePerks()
         {
             if (_regenerationItemData != null)
                 _regenerationItemData.LevelChanged -= ChangeRegeneration;
@@ -115,11 +99,33 @@ namespace CodeBase.Hero
 
         public void LoadProgressData(ProgressData progressData)
         {
+            // Progress can be loaded again: drop the subscriptions to the previous perks first.
+            UnsubscribePerks();
             _progressData = progressData;
-            SetupUpHealth();
-            SetupRegeneration();
-            SetupVampirism();
-            SetupArmor();
+            PerksData perks = _progressData.PerksData;
+
+            _upMaxHealthItemData = perks.Get(PerkTypeId.UpMaxHealth);
+            _upMaxHealthItemData.ListenLevelChanged(ChangeMaxHealth);
+            _maxHealthRatio = PerkValue(_upMaxHealthItemData, BaseRatio);
+            // The saved health already includes the max health perk.
+            Max = _progressData.HealthState.MaxHp;
+            Current = _progressData.HealthState.CurrentHp;
+            HealthChanged?.Invoke();
+
+            _regenerationItemData = perks.Get(PerkTypeId.Regeneration);
+            _regenerationItemData.ListenLevelChanged(ChangeRegeneration);
+            ChangeRegeneration();
+            _regenerationCurrentTime = _regenerationDelay;
+
+            _vampirismItemData = perks.Get(PerkTypeId.Vampire);
+            _vampirismItemData.ListenLevelChanged(ChangeVampirism);
+            // Before, the vampirism value was only read when the perk leveled up, so a perk loaded
+            // from a save did nothing until the next level up.
+            ChangeVampirism();
+
+            _armorItemData = perks.Get(PerkTypeId.Armor);
+            _armorItemData.ListenLevelChanged(ChangeArmor);
+            ChangeArmor();
         }
 
         public void UpdateProgressData(ProgressData progressData)
@@ -128,118 +134,30 @@ namespace CodeBase.Hero
             _progressData.HealthState.MaxHp = Max;
         }
 
-        private void SetupUpHealth()
-        {
-            if (_upMaxHealthItemData != null)
-                _upMaxHealthItemData.LevelChanged -= ChangeMaxHealth;
+        public void Vampire(float enemyHealth) =>
+            IncreaseCurrent(enemyHealth * _vampirismValue);
 
-            _upMaxHealthItemData =
-                _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.UpMaxHealth);
-            _upMaxHealthItemData.LevelChanged += ChangeMaxHealth;
+        private void ChangeRegeneration() =>
+            _regenerationValue = PerkValue(_regenerationItemData, ZeroValue);
 
-            if (_upMaxHealthItemData.LevelTypeId == LevelTypeId.None)
-                _maxHealthRatio = BaseRatio;
-            else
-                _maxHealthRatio =
-                    _staticDataService.ForPerk(PerkTypeId.UpMaxHealth, _upMaxHealthItemData.LevelTypeId).Value;
+        private void ChangeVampirism() =>
+            _vampirismValue = PerkValue(_vampirismItemData, ZeroValue);
 
-            Max = _progressData.HealthState.MaxHp;
-            Current = _progressData.HealthState.CurrentHp;
-            HealthChanged?.Invoke();
-        }
-
-        private void SetupVampirism()
-        {
-            if (_vampirismItemData != null)
-                _vampirismItemData.LevelChanged -= ChangeVampirism;
-
-            _vampirismItemData =
-                _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Vampire);
-            _vampirismItemData.LevelChanged += ChangeVampirism;
-        }
-
-        public void Vampire(float enemyHealth)
-        {
-            float value = enemyHealth * _vampirismValue;
-            IncreaseCurrent(value);
-        }
-
-        private void SetupRegeneration()
-        {
-            if (_regenerationItemData != null)
-                _regenerationItemData.LevelChanged -= ChangeRegeneration;
-
-            _regenerationItemData =
-                _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Regeneration);
-            _regenerationItemData.LevelChanged += ChangeRegeneration;
-            ChangeRegeneration();
-            _regenerationCurrentTime = _regenerationDelay;
-        }
-
-        private void ChangeRegeneration()
-        {
-            _regenerationItemData =
-                _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Regeneration);
-
-            if (_regenerationItemData.LevelTypeId == LevelTypeId.None)
-                _regenerationValue = ZeroValue;
-            else
-                _regenerationValue = _staticDataService
-                    .ForPerk(PerkTypeId.Regeneration, _regenerationItemData.LevelTypeId)
-                    .Value;
-        }
-
-        private void ChangeVampirism()
-        {
-            _vampirismItemData =
-                _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Vampire);
-
-            if (_vampirismItemData.LevelTypeId == LevelTypeId.None)
-                _vampirismValue = ZeroValue;
-            else
-                _vampirismValue = _staticDataService.ForPerk(PerkTypeId.Vampire, _vampirismItemData.LevelTypeId).Value;
-        }
+        private void ChangeArmor() =>
+            _armorRatio = PerkValue(_armorItemData, BaseArmorRatio);
 
         private void ChangeMaxHealth()
         {
-            _upMaxHealthItemData =
-                _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.UpMaxHealth);
-
-            if (_upMaxHealthItemData.LevelTypeId == LevelTypeId.None)
-                _maxHealthRatio = BaseRatio;
-            else
-                _maxHealthRatio =
-                    _staticDataService.ForPerk(PerkTypeId.UpMaxHealth, _upMaxHealthItemData.LevelTypeId).Value;
-
-            SetMaxHealth();
+            _maxHealthRatio = PerkValue(_upMaxHealthItemData, BaseRatio);
+            Max = Constants.InitialMaxHp * _maxHealthRatio;
             Current = Max;
             _progressData.HealthState.MaxHp = Max;
             _progressData.HealthState.CurrentHp = Current;
             HealthChanged?.Invoke();
         }
 
-        private void SetMaxHealth() =>
-            Max = Constants.InitialMaxHp * _maxHealthRatio;
-
-        private void SetupArmor()
-        {
-            if (_armorItemData != null)
-                _armorItemData.LevelChanged -= ChangeArmor;
-
-            _armorItemData = _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Armor);
-            _armorItemData.LevelChanged += ChangeArmor;
-            ChangeArmor();
-        }
-
-        private void ChangeArmor()
-        {
-            _armorItemData = _progressData.PerksData.Perks.Find(x => x.PerkTypeId == PerkTypeId.Armor);
-
-            if (_armorItemData.LevelTypeId == LevelTypeId.None)
-                _armorRatio = BaseArmorRatio;
-            else
-                _armorRatio = _staticDataService.ForPerk(PerkTypeId.Armor, _armorItemData.LevelTypeId).Value;
-        }
+        private float PerkValue(PerkItemData perk, float notTaken) =>
+            _staticDataService.PerkValue(perk, notTaken);
 
         private void IncreaseCurrent(float value)
         {

@@ -27,7 +27,6 @@ namespace CodeBase.Hero
         private float _movementSpeed;
         private PerkItemData _runningItemData;
         private ProgressData _progressData;
-        private List<PerkItemData> _perks;
         private Vector3 _playerMovementInput;
         private float _airSpeed = 1.5f;
         private Vector3 _spherePosition;
@@ -63,11 +62,7 @@ namespace CodeBase.Hero
 
         private void OnEnable()
         {
-            if (_runningItemData != null)
-            {
-                _runningItemData.LevelChanged -= ChangeSpeed;
-                _runningItemData.LevelChanged += ChangeSpeed;
-            }
+            _runningItemData?.ListenLevelChanged(ChangeSpeed);
         }
 
         private void OnDisable()
@@ -145,18 +140,14 @@ namespace CodeBase.Hero
             if (_runningItemData != null)
                 _runningItemData.LevelChanged -= ChangeSpeed;
 
-            _runningItemData = _perks.Find(x => x.PerkTypeId == PerkTypeId.Running);
-            _runningItemData.LevelChanged += ChangeSpeed;
+            _runningItemData = _progressData.PerksData.Get(PerkTypeId.Running);
+            _runningItemData.ListenLevelChanged(ChangeSpeed);
             ChangeSpeed();
         }
 
         private void ChangeSpeed()
         {
-            if (_runningItemData.LevelTypeId == LevelTypeId.None)
-                _movementRatio = BaseRatio;
-            else
-                _movementRatio = _staticDataService.ForPerk(PerkTypeId.Running, _runningItemData.LevelTypeId).Value;
-
+            _movementRatio = _staticDataService.PerkValue(_runningItemData, BaseRatio);
             _movementSpeed = _baseMovementSpeed * _movementRatio;
         }
 
@@ -169,7 +160,6 @@ namespace CodeBase.Hero
         public void LoadProgressData(ProgressData progressData)
         {
             _progressData = progressData;
-            _perks = _progressData.PerksData.Perks;
             SetSpeed();
         }
     }

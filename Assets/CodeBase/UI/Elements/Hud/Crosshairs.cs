@@ -40,46 +40,31 @@ namespace CodeBase.UI.Elements.Hud
                 return;
 
             _hidden = true;
-            _grenadeLauncher.SetActive(false);
-            _rpg.SetActive(false);
-            _rocketLauncher.SetActive(false);
-            _mortar.SetActive(false);
+            ShowOnly(null);
         }
 
         private void Show()
         {
             _hidden = false;
+            ShowOnly(CrosshairFor(_heroWeaponTypeId));
+        }
 
-            switch (_heroWeaponTypeId)
+        private GameObject CrosshairFor(HeroWeaponTypeId weaponTypeId) =>
+            weaponTypeId switch
             {
-                case HeroWeaponTypeId.GrenadeLauncher:
-                    _grenadeLauncher.SetActive(true);
-                    _rpg.SetActive(false);
-                    _rocketLauncher.SetActive(false);
-                    _mortar.SetActive(false);
-                    break;
+                HeroWeaponTypeId.GrenadeLauncher => _grenadeLauncher,
+                HeroWeaponTypeId.RPG => _rpg,
+                HeroWeaponTypeId.RocketLauncher => _rocketLauncher,
+                HeroWeaponTypeId.Mortar => _mortar,
+                _ => null
+            };
 
-                case HeroWeaponTypeId.RPG:
-                    _rpg.SetActive(true);
-                    _grenadeLauncher.SetActive(false);
-                    _rocketLauncher.SetActive(false);
-                    _mortar.SetActive(false);
-                    break;
-
-                case HeroWeaponTypeId.RocketLauncher:
-                    _rocketLauncher.SetActive(true);
-                    _grenadeLauncher.SetActive(false);
-                    _rpg.SetActive(false);
-                    _mortar.SetActive(false);
-                    break;
-
-                case HeroWeaponTypeId.Mortar:
-                    _mortar.SetActive(true);
-                    _rocketLauncher.SetActive(false);
-                    _grenadeLauncher.SetActive(false);
-                    _rpg.SetActive(false);
-                    break;
-            }
+        private void ShowOnly(GameObject crosshair)
+        {
+            _grenadeLauncher.SetActive(crosshair == _grenadeLauncher);
+            _rpg.SetActive(crosshair == _rpg);
+            _rocketLauncher.SetActive(crosshair == _rocketLauncher);
+            _mortar.SetActive(crosshair == _mortar);
         }
     }
 }

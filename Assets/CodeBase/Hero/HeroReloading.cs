@@ -43,11 +43,7 @@ namespace CodeBase.Hero
 
         private void OnEnable()
         {
-            if (_reloadingItemData != null)
-            {
-                _reloadingItemData.LevelChanged -= ChangeCooldown;
-                _reloadingItemData.LevelChanged += ChangeCooldown;
-            }
+            _reloadingItemData?.ListenLevelChanged(ChangeCooldown);
         }
 
         private void OnDisable()
@@ -80,24 +76,14 @@ namespace CodeBase.Hero
             if (_reloadingItemData != null)
                 _reloadingItemData.LevelChanged -= ChangeCooldown;
 
-            _reloadingItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
-                x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Reloading);
-            _reloadingItemData.LevelChanged -= ChangeCooldown;
-            _reloadingItemData.LevelChanged += ChangeCooldown;
+            _reloadingItemData = _progressData.WeaponsData.UpgradesData.Get(_weaponTypeId, UpgradeTypeId.Reloading);
+            _reloadingItemData.ListenLevelChanged(ChangeCooldown);
             ChangeCooldown();
         }
 
         private void ChangeCooldown()
         {
-            _reloadingItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
-                x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Reloading);
-
-            if (_reloadingItemData.LevelTypeId == LevelTypeId.None)
-                _reloadingRatio = BaseRatio;
-            else
-                _reloadingRatio = _staticDataService
-                    .ForUpgradeLevelsInfo(_reloadingItemData.UpgradeTypeId, _reloadingItemData.LevelTypeId).Value;
-
+            _reloadingRatio = _staticDataService.UpgradeValue(_reloadingItemData, BaseRatio);
             _cooldown = _baseCooldown * _reloadingRatio;
         }
 

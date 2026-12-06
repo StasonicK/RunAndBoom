@@ -31,6 +31,9 @@ namespace CodeBase.UI.Windows.Common
 
         private const float DangerousHealthLevel = 0.5f;
 
+        private static readonly AmmoCountType[] AmmoPacksLargestFirst =
+            { AmmoCountType.Max, AmmoCountType.Medium, AmmoCountType.Min };
+
         private IInputService _inputService;
         private IStaticDataService _staticDataService;
         protected IRandomService _randomService;
@@ -105,32 +108,32 @@ namespace CodeBase.UI.Windows.Common
 
         protected void CreateNextLevelUpgrades()
         {
-            WeaponData[] availableWeapons =
-                _progressData.WeaponsData.WeaponData.Where(data => data.IsAvailable).ToArray();
-            List<UpgradeItemData> upgradeItemDatas = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas;
+            UpgradesData upgradesData = _progressData.WeaponsData.UpgradesData;
 
-            foreach (WeaponData weaponData in availableWeapons)
+            foreach (WeaponData weaponData in _progressData.WeaponsData.WeaponData)
             {
-                foreach (UpgradeItemData upgradeItemData in upgradeItemDatas)
+                if (!weaponData.IsAvailable)
+                    continue;
+
+                foreach (UpgradeItemData upgradeItemData in upgradesData.UpgradeItemDatas)
                 {
-                    if (weaponData.WeaponTypeId == upgradeItemData.WeaponTypeId)
-                    {
-                        UpgradeItemData nextLevelUpgrade =
-                            _progressData.WeaponsData.UpgradesData.GetNextLevelUpgrade(weaponData.WeaponTypeId,
-                                upgradeItemData.UpgradeTypeId);
+                    if (upgradeItemData.WeaponTypeId != weaponData.WeaponTypeId)
+                        continue;
 
-                        if (nextLevelUpgrade.LevelTypeId != LevelTypeId.None)
-                        {
-                            UpgradeLevelInfoStaticData upgradeLevelInfoStaticData =
-                                _staticDataService.ForUpgradeLevelsInfo(nextLevelUpgrade.UpgradeTypeId,
-                                    nextLevelUpgrade.LevelTypeId);
+                    UpgradeItemData nextLevelUpgrade =
+                        upgradesData.GetNextLevelUpgrade(weaponData.WeaponTypeId, upgradeItemData.UpgradeTypeId);
 
-                            if (_money >= upgradeLevelInfoStaticData.Cost)
-                                _availableUpgrades.Add(nextLevelUpgrade);
-                            else
-                                _unavailableUpgrades.Add(nextLevelUpgrade);
-                        }
-                    }
+                    if (nextLevelUpgrade.LevelTypeId == LevelTypeId.None)
+                        continue;
+
+                    UpgradeLevelInfoStaticData levelInfo =
+                        _staticDataService.ForUpgradeLevelsInfo(nextLevelUpgrade.UpgradeTypeId,
+                            nextLevelUpgrade.LevelTypeId);
+
+                    if (_money >= levelInfo.Cost)
+                        _availableUpgrades.Add(nextLevelUpgrade);
+                    else
+                        _unavailableUpgrades.Add(nextLevelUpgrade);
                 }
             }
         }
@@ -163,33 +166,18 @@ namespace CodeBase.UI.Windows.Common
                 CheckAmmoCount(weaponData);
         }
 
+        // Largest ammo pack the player can afford, if any.
         private void CheckAmmoCount(WeaponData weaponData)
         {
-            ShopAmmoStaticData maxShopAmmoStaticData =
-                _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, AmmoCountType.Max);
-
-            if (_money >= maxShopAmmoStaticData.Cost)
+            foreach (AmmoCountType countType in AmmoPacksLargestFirst)
             {
-                AddAmmo(weaponData.WeaponTypeId, AmmoCountType.Max, maxShopAmmoStaticData);
-                return;
-            }
+                ShopAmmoStaticData ammoStaticData = _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, countType);
 
-            ShopAmmoStaticData medShopAmmoStaticData =
-                _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, AmmoCountType.Medium);
-
-            if (_money >= medShopAmmoStaticData.Cost)
-            {
-                AddAmmo(weaponData.WeaponTypeId, AmmoCountType.Medium, medShopAmmoStaticData);
-                return;
-            }
-
-            ShopAmmoStaticData minShopAmmoStaticData =
-                _staticDataService.ForShopAmmo(weaponData.WeaponTypeId, AmmoCountType.Min);
-
-            if (_money >= minShopAmmoStaticData.Cost)
-            {
-                AddAmmo(weaponData.WeaponTypeId, AmmoCountType.Min, minShopAmmoStaticData);
-                return;
+                if (_money >= ammoStaticData.Cost)
+                {
+                    AddAmmo(weaponData.WeaponTypeId, countType, ammoStaticData);
+                    return;
+                }
             }
         }
 

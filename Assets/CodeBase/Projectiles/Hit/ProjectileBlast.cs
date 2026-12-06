@@ -69,11 +69,7 @@ namespace CodeBase.Projectiles.Hit
             _exploded = false;
             HideBlast();
 
-            if (_blastItemData != null)
-            {
-                _blastItemData.LevelChanged -= ChangeBlastSize;
-                _blastItemData.LevelChanged += ChangeBlastSize;
-            }
+            _blastItemData?.ListenLevelChanged(ChangeBlastSize);
         }
 
         private void OnDisable()
@@ -129,21 +125,17 @@ namespace CodeBase.Projectiles.Hit
 
         private void PlaySound()
         {
-            switch (_heroWeaponTypeId)
+            BlastSoundId? soundId = _heroWeaponTypeId switch
             {
-                case HeroWeaponTypeId.GrenadeLauncher:
-                    _audioService.LaunchBlastSound(BlastSoundId.BlastGrenadeLauncher, transform, _audioSource);
-                    break;
-                case HeroWeaponTypeId.RPG:
-                    _audioService.LaunchBlastSound(BlastSoundId.BlastRocketLauncherAndRpg, transform, _audioSource);
-                    break;
-                case HeroWeaponTypeId.RocketLauncher:
-                    _audioService.LaunchBlastSound(BlastSoundId.BlastRocketLauncherAndRpg, transform, _audioSource);
-                    break;
-                case HeroWeaponTypeId.Mortar:
-                    _audioService.LaunchBlastSound(BlastSoundId.BlastMortar, transform, _audioSource);
-                    break;
-            }
+                HeroWeaponTypeId.GrenadeLauncher => BlastSoundId.BlastGrenadeLauncher,
+                HeroWeaponTypeId.RPG => BlastSoundId.BlastRocketLauncherAndRpg,
+                HeroWeaponTypeId.RocketLauncher => BlastSoundId.BlastRocketLauncherAndRpg,
+                HeroWeaponTypeId.Mortar => BlastSoundId.BlastMortar,
+                _ => null
+            };
+
+            if (soundId != null)
+                _audioService.LaunchBlastSound(soundId.Value, transform, _audioSource);
         }
 
         private void SetBlastSize()
@@ -163,12 +155,7 @@ namespace CodeBase.Projectiles.Hit
                 _blastItemSource = upgrades;
             }
 
-            if (_blastItemData != null)
-            {
-                _blastItemData.LevelChanged -= ChangeBlastSize;
-                _blastItemData.LevelChanged += ChangeBlastSize;
-            }
-
+            _blastItemData?.ListenLevelChanged(ChangeBlastSize);
             ChangeBlastSize();
         }
 

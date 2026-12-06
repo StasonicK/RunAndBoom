@@ -36,9 +36,7 @@ namespace CodeBase.UI.Windows.Common
             if (_costText != null)
                 _costText.text = "";
 
-            // CostText.color = Constants.ShopItemPerk;
             _countText.text = "";
-            // CountText.color = Constants.ShopItemCountField;
             _titleText.text = $"+{_moneyStaticData.Value}";
         }
     }

@@ -10,7 +10,6 @@ namespace CodeBase.Logic.EnemySpawners
         [SerializeField] private EnemyTypeId _enemyTypeId;
 
         private IEnemyFactory _factory;
-        // private AreaData _areaData;
 
         private void Awake() =>
             _factory = AllServices.Container.Single<IEnemyFactory>();
@@ -20,7 +19,6 @@ namespace CodeBase.Logic.EnemySpawners
         )
         {
             _enemyTypeId = enemyTypeId;
-            // _areaData = areaData;
         }
 
         public void Initialize() =>

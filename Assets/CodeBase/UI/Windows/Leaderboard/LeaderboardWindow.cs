@@ -152,12 +152,10 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
         private void GetLeaderBoardData()
         {
-            // GameLog.Info("RequestLeaderBoardData");
             UnsubscribeLeaderBoardData();
             _leaderBoardService.OnSuccessGetEntries += FillLeaderBoard;
             _leaderBoardService.OnSuccessGetEntry += FillPlayerInfo;
             SceneId scene = ProgressData.AllStats.CurrentLevelStats.SceneId;
-            // GameLog.Info($"Scene {scene}");
             _leaderBoardService.OnGetEntriesError += ShowGetEntriesError;
             _leaderBoardService.OnGetEntryError += ShowGetEntryError;
 
@@ -176,9 +174,7 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
         private void FillLeaderBoard(LeaderboardGetEntriesResponse leaderboardGetEntriesResponse)
         {
-            // GameLog.Info("FillLeaderBoard");
             LeaderboardEntryResponse[] leaderboardEntryResponses = leaderboardGetEntriesResponse.entries;
-            // GameLog.Info($"leaderboardEntryResponses {leaderboardEntryResponses.Length}");
             LeaderboardEntryResponse response;
             PlayerItem playerItem;
 
@@ -197,10 +193,6 @@ namespace CodeBase.UI.Windows.LeaderBoard
                 playerItem.Name.text = response.player.publicName;
                 playerItem.Score.text = response.score.ToString();
                 playerItem.gameObject.SetActive(true);
-                // GameLog.Info($"i {i}");
-                // GameLog.Info($"publicName {response.player.publicName}");
-                // GameLog.Info($"score {response.score}");
-                // GameLog.Info($"rank {response.rank}");
             }
 
             if (_leaderBoardService != null)
@@ -209,7 +201,6 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
         private void FillPlayerInfo(LeaderboardEntryResponse response)
         {
-            // GameLog.Info("FillPlayerInfo");
             if (!Application.isEditor)
                 StartCoroutine(LoadAvatar(response.player.scopePermissions.avatar, _iconImage));
 
@@ -222,14 +213,10 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
             if (!string.IsNullOrEmpty(response.player.publicName))
                 _playerDataContainer.SetActive(true);
-            // GameLog.Info($"publicName {response.player.publicName}");
-            // GameLog.Info($"score {response.score}");
-            // GameLog.Info($"rank {response.rank}");
         }
 
         private IEnumerator LoadAvatar(string avatarUrl, RawImage image)
         {
-            // GameLog.Info("LoadAvatar");
             image.gameObject.SetActive(false);
             UnityWebRequest request = UnityWebRequestTexture.GetTexture(avatarUrl);
             yield return request.SendWebRequest();

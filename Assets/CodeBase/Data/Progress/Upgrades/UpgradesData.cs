@@ -20,7 +20,6 @@ namespace CodeBase.Data.Progress.Upgrades
             int updatesCount = DataExtensions.GetValues<UpgradeTypeId>().Count();
             UpgradeItemDatas = new List<UpgradeItemData>(_weaponTypeIds.Count() * updatesCount);
 
-            // FillTestData();
             FillEmptyData();
         }
 

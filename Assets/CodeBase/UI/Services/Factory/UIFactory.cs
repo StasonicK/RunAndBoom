@@ -34,9 +34,6 @@ namespace CodeBase.UI.Services.Factory
             var hudGameObject = await _registratorService.InstantiateRegisteredAsync(AssetAddresses.Hud);
             _tutorialPanel = hudGameObject.GetComponentInChildren<TutorialPanel>();
 
-            // if (Application.isMobilePlatform)
-            //     hudGameObject.GetComponentInChildren<LookArea>().Construct(hero.GetComponent<HeroRotating>());
-
             return hudGameObject;
         }
 
@@ -63,9 +60,6 @@ namespace CodeBase.UI.Services.Factory
 
         public async UniTask<GameObject> CreateGameEndWindow() =>
             await _registratorService.InstantiateRegisteredAsync(AssetAddresses.GameEndWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateStartWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.StartWindow, _uiRoot);
 
         public async UniTask<GameObject> CreateStartNewGameWindow() =>
             await _registratorService.InstantiateRegisteredAsync(AssetAddresses.StartNewGameWindow, _uiRoot);

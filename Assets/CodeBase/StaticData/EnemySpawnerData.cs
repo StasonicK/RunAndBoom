@@ -9,7 +9,6 @@ namespace CodeBase.StaticData
     {
         public EnemyTypeId EnemyTypeId;
 
-        // public AreaTypeId AreaTypeId;
         public Vector3Data Position;
 
         public EnemySpawnerData(EnemyTypeId enemyTypeId
@@ -17,7 +16,6 @@ namespace CodeBase.StaticData
             , Vector3Data position)
         {
             EnemyTypeId = enemyTypeId;
-            // AreaTypeId = areaTypeId;
             Position = position;
         }
     }

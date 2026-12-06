@@ -52,7 +52,6 @@ namespace CodeBase.UI.Windows.Common
             if (_costText != null)
                 _costText.text = $"{_upgradeLevelInfoStaticData.Cost}";
 
-            // CostText.color = Constants.ShopItemPerk;
             _countText.text = "";
             _titleText.text =
                 $"{_localizationService.GetText(russian: _upgradeStaticData.RuTitle, turkish: _upgradeStaticData.TrTitle, english: _upgradeStaticData.EnTitle)} {_shopUpgradeLevelStaticData.Level} {_localizationService.GetText(russian: _upgradableWeaponStaticData.RuTitle, turkish: _upgradableWeaponStaticData.TrTitle, english: _upgradableWeaponStaticData.EnTitle)}";

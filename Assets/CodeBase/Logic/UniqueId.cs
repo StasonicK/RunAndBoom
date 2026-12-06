@@ -8,9 +8,6 @@ namespace CodeBase.Logic
     {
         public string Id;
 
-        // private void Start() =>
-        //     GenerateId();
-
         public void GenerateId()
         {
             UniqueId[] uniqueIds = FindObjectsOfType<UniqueId>();

@@ -20,8 +20,6 @@ namespace CodeBase.UI.Windows.Results
 
         [SerializeField] private TextMeshProUGUI _playTimeCount;
 
-        // [SerializeField] private TextMeshProUGUI _killed;
-        // [SerializeField] private TextMeshProUGUI _totalEnemies;
         [SerializeField] private TextMeshProUGUI _restartsCount;
         [SerializeField] private TextMeshProUGUI _score;
 
@@ -78,8 +76,6 @@ namespace CodeBase.UI.Windows.Results
             GameLog.Info($"ShowData LevelStats.StarsCount {LevelStats.StarsCount}");
             _starsPanel.ShowStars(LevelStats.StarsCount);
             _playTimeCount.text = $"{LevelStats.PlayTimeData.PlayTime.ToInt()}";
-            // _killed.text = $"{LevelStats.KillsData.KilledEnemies}";
-            // _totalEnemies.text = $"{LevelStats.KillsData.TotalEnemies}";
             _restartsCount.text = $"{LevelStats.RestartsData.Count}";
             GameLog.Info($"ShowData {LevelStats.SceneId} {LevelStats.Score}");
             _score.text = $"{LevelStats.Score}";

@@ -42,39 +42,12 @@ namespace CodeBase.Infrastructure
         {
             SoundInstance.SetStartFade();
             SoundInstance.StartRandomMusic();
-            // StartCoroutine(FadeOut());
-            // FadeOut().Forget();
             FadedOut?.Invoke();
             _isInitial = false;
             SaveData();
             gameObject.SetActive(false);
         }
 
-        // private IEnumerator FadeOut()
-        // {
-        //     yield return _waitForSeconds;
-        //
-        //     while (_curtain.alpha > MinimumAlpha)
-        //     {
-        //         if (_isInitial && !Application.isEditor)
-        //         {
-        //             if (_adsService != null)
-        //             {
-        //                 if (_adsService.IsInitialized())
-        //                     AllServices.Container.Single<IGameReadyService>().GameReady();
-        //             }
-        //         }
-        //     
-        //         _curtain.alpha -= StepAlpha;
-        //         yield return _forSeconds;
-        //     }
-        //
-        //     FadedOut?.Invoke();
-        //     _isInitial = false;
-        //     SaveData();
-        //     gameObject.SetActive(false);
-        // }
-        
         private async UniTask FadeOut()
         {
             await UniTask.Delay(TimeSpan.FromSeconds(PrepareWaiting));

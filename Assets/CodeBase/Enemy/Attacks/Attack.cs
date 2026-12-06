@@ -13,7 +13,6 @@ namespace CodeBase.Enemy.Attacks
         private float _currentAttackCooldown;
 
         private bool _isAttacking;
-        // private bool _attackIsActive;
 
         private void OnEnable() =>
             UpdateManager.Register(this);
@@ -49,12 +48,6 @@ namespace CodeBase.Enemy.Attacks
         }
 
         protected abstract void OnAttack();
-
-        // public void EnableAttack() =>
-        //     _attackIsActive = true;
-
-        // public void DisableAttack() =>
-        //     _attackIsActive = false;
 
         private void OnAttackEnded()
         {

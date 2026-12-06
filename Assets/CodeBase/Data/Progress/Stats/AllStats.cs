@@ -44,7 +44,6 @@ namespace CodeBase.Data.Progress.Stats
         {
             CurrentLevelStats.RestartsData.Increment();
             CurrentLevelStats.PlayTimeData.Clear();
-            // CurrentLevelStats.KillsData.Clear();
             CurrentLevelStats.MoneyData.Clear();
         }
 

@@ -12,9 +12,6 @@ namespace CodeBase.Services.Input
         public event Action OnLeaderBoardButtonClick;
         public event Action OnEscButtonClick;
         
-        // bool IsAttackButtonUp();
-        // bool IsLeaderBoardButtonUp();
-        // bool IsEscButtonUp();
         void Shoot(InputAction.CallbackContext callbackContext);
     }
 }

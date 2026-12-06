@@ -18,7 +18,6 @@ namespace CodeBase.UI.Services.Factory
         UniTask<GameObject> CreateAuthorizationWindow();
         UniTask<GameObject> CreateLeaderBoardWindow();
         UniTask<GameObject> CreateGameEndWindow();
-        UniTask<GameObject> CreateStartWindow();
         UniTask<GameObject> CreateStartNewGameWindow();
         TutorialPanel GetTutorialPanel();
     }

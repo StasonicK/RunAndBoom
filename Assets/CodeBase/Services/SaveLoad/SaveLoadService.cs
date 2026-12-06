@@ -12,7 +12,6 @@ namespace CodeBase.Services.SaveLoad
         private readonly IPlayerProgressService _progressService;
         private readonly IGameFactory _gameFactory;
 
-        // private const string GameDataKey = "GameData";
         private const string ProgressDataKey = "ProgressData";
         private const string SettingsDataKey = "SettingsData";
 
@@ -31,7 +30,6 @@ namespace CodeBase.Services.SaveLoad
 
             PlayerPrefs.SetString(ProgressDataKey, _progressService.ProgressData.ToJson());
             PlayerPrefs.Save();
-            // PlayerPrefs.SetString(ProgressDataKey, _progressService.GameData.ProgressData.ToJson());
         }
 
         public void SaveSettingsData()
@@ -107,25 +105,5 @@ namespace CodeBase.Services.SaveLoad
             string s = PlayerPrefs.GetString(SettingsDataKey);
             return s?.ToDeserialized<SettingsData>();
         }
-
-        // public void SaveGameData()
-        // {
-        //     foreach (IProgressSaver progressWriter in _gameFactory.ProgressWriters)
-        //         progressWriter.UpdateProgress(_progressService.ProgressData);
-        //
-        //     PlayerPrefs.SetString(GameDataKey, _progressService.GameData.ToJson());
-        // }
-
-        // public void ClearGameData()
-        // {
-        //     _progressService.ClearGameData();
-        //     PlayerPrefs.DeleteAll();
-        // }
-
-        // public GameData LoadGameData()
-        // {
-        //     string s = PlayerPrefs.GetString(GameDataKey);
-        //     return s?.ToDeserialized<GameData>();
-        // }
     }
 }

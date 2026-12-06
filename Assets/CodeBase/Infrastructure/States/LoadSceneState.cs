@@ -167,16 +167,7 @@ namespace CodeBase.Infrastructure.States
         {
             foreach (EnemySpawnerData spawnerData in levelData.EnemySpawners)
             {
-                // foreach (AreaData area in levelData.AreaDatas)
-                // {
-                //     if (spawnerData.AreaTypeId == area.AreaTypeId)
-                //     {
-                // GameLog.Info($"Area {area.AreaTypeId.ToString()}");
-                await _enemyFactory.CreateSpawner(spawnerData.Position.AsUnityVector(), spawnerData.EnemyTypeId
-                    // , area
-                );
-                // }
-                // }
+                await _enemyFactory.CreateSpawner(spawnerData.Position.AsUnityVector(), spawnerData.EnemyTypeId);
             }
         }
 
@@ -258,9 +249,6 @@ namespace CodeBase.Infrastructure.States
             GameObject gameEndWindow = await _uiFactory.CreateGameEndWindow();
             gameEndWindow.GetComponent<GameFinishedWindow>()
                 ?.Construct(hero, _openSettings, _mobileInput);
-            // GameObject startWindow = await _uiFactory.CreateStartWindow();
-            // startWindow.GetComponent<StartWindow>()
-            //     ?.Construct(hero, _openSettings, _progressService, _adsService, _mobileInput);
             GameObject startNewGameWindow = await _uiFactory.CreateStartNewGameWindow();
             startNewGameWindow.GetComponent<StartNewGameWindow>()
                 ?.Construct(hero, _openSettings, _mobileInput);
@@ -273,7 +261,6 @@ namespace CodeBase.Infrastructure.States
             _windowService.AddWindow(WindowId.LeaderBoard, leaderBoardWindow);
             _windowService.AddWindow(WindowId.GameEnd, gameEndWindow);
             _windowService.AddWindow(WindowId.Settings, settingsWindow);
-            // _windowService.AddWindow(WindowId.Start, startWindow);
             _windowService.AddWindow(WindowId.StartNewGame, startNewGameWindow);
         }
     }

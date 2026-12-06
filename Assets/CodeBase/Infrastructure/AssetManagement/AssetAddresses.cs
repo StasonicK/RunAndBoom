@@ -16,7 +16,6 @@
         public const string LeaderBoardWindow = "LeaderBoardWindow";
         public const string AuthorizationWindow = "AuthorizationWindow";
         public const string GameEndWindow = "GameEndWindow";
-        public const string StartWindow = "StartWindow";
         public const string StartNewGameWindow = "StartNewGameWindow";
 
         // Roots for game objects created by pool

@@ -93,7 +93,6 @@ namespace CodeBase.Hero
             }
 
             if (IsAvailableAmmo())
-            // if (_inputService.IsAttackButtonUp() && IsAvailableAmmo())
                 Shoot();
         }
 

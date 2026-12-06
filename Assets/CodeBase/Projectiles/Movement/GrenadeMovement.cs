@@ -15,9 +15,6 @@ namespace CodeBase.Projectiles.Movement
         private void Awake() =>
             _rigidBody = GetComponent<Rigidbody>();
 
-        // public void Construct(float speed, float lifeTime) => 
-        //     base.Construct(speed * 1f,lifeTime);
-
         public override void Launch()
         {
             _rigidBody.isKinematic = false;

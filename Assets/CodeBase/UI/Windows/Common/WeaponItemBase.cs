@@ -37,7 +37,6 @@ namespace CodeBase.UI.Windows.Common
             if (_costText != null)
                 _costText.text = $"{_weaponStaticData.Cost}";
 
-            // CostText.color = Constants.ShopItemPerk;
             _countText.text = "";
             _titleText.text =
                 $"{_localizationService.GetText(russian: _weaponStaticData.RuTitle, turkish: _weaponStaticData.TrTitle, english: _weaponStaticData.EnTitle)}";

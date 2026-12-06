@@ -12,9 +12,6 @@ namespace CodeBase.Services.Input
         public abstract event Action OnLeaderBoardButtonClick;
         public abstract event Action OnEscButtonClick;
 
-        // public abstract bool IsAttackButtonUp();
-        // public abstract bool IsLeaderBoardButtonUp();
-        // public abstract bool IsEscButtonUp();
         public abstract void Shoot(InputAction.CallbackContext callbackContext);
         protected abstract void OpenLeaderboardWindow(InputAction.CallbackContext callbackContext);
         protected abstract void OpenEscWindow(InputAction.CallbackContext callbackContext);

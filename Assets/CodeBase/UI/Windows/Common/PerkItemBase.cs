@@ -44,7 +44,6 @@ namespace CodeBase.UI.Windows.Common
                 _costText.text = $"{_perkStaticData.Cost}";
 
             _countText.text = "";
-            // CostText.color = Constants.ShopItemPerk;
             _titleText.text =
                 $"{_localizationService.GetText(russian: _perkStaticData.RuTitle, turkish: _perkStaticData.TrTitle, english: _perkStaticData.EnTitle)}";
         }

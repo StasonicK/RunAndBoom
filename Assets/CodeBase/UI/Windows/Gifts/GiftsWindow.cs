@@ -45,7 +45,6 @@ namespace CodeBase.UI.Windows.Gifts
 
         private void OnEnable()
         {
-            // _addCoinsButton.enabled = Application.isEditor;
             _addCoinsButton.gameObject.SetActive(Application.isEditor);
             _addCoinsButton.onClick.AddListener(ShowAds);
             Cursor.lockState = CursorLockMode.Confined;
@@ -86,7 +85,6 @@ namespace CodeBase.UI.Windows.Gifts
         {
             base.AdsServiceInitializedSuccess();
             _addCoinsButton.gameObject.SetActive(true);
-            // _addCoinsButton.enabled = true;
         }
 
         private void ShowClosed()
@@ -134,7 +132,6 @@ namespace CodeBase.UI.Windows.Gifts
         {
             ProgressData.AllStats.AddMoney(_coinsCount);
             _addCoinsButton.gameObject.SetActive(false);
-            // _addCoinsButton.enabled = false;
         }
     }
 }

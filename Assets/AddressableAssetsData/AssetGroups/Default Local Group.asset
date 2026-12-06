@@ -194,12 +194,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Projectile
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 468ce0c9df3b523468ba1c4081fd9aab
-    m_Address: StartWindow
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - UI
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 475f6ff71f9b21a4bb2cb3bda7f812a7
     m_Address: Assets/3dParty/Vfxs/Epic Toon FX/Textures/nova_6x3_spritesheet.png
     m_ReadOnly: 0

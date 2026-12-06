@@ -16,15 +16,6 @@ namespace CodeBase.Services.Input
         public override event Action OnLeaderBoardButtonClick;
         public override event Action OnEscButtonClick;
 
-        // public override bool IsAttackButtonUp() => 
-        //     _playerInput.Player.Shoot.IsPressed();
-
-        // public override bool IsLeaderBoardButtonUp() =>
-        //     _playerInput.Player.LeaderBoardWindow.IsPressed();
-
-        // public override bool IsEscButtonUp() =>
-        //     _playerInput.Player.ESC.IsPressed();
-
         public DesktopInputService(PlayerInput playerInput)
         {
             _playerInput = playerInput;

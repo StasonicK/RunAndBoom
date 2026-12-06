@@ -23,16 +23,48 @@ namespace CodeBase.UI.Elements.Hud
                 StaticDataService = AllServices.Container.Single<IStaticDataService>();
         }
 
-        protected void Construct(LevelingItemData itemData)
+        private void OnEnable()
         {
-            ItemData = itemData;
-            ItemData.LevelChanged += ChangeLevel;
+            if (ItemData == null)
+                return;
 
+            Subscribe();
             ChangeLevel();
         }
 
-        protected void ChangeLevel()
+        private void OnDisable() =>
+            Unsubscribe();
+
+        private void OnDestroy() =>
+            Unsubscribe();
+
+        protected void Construct(LevelingItemData itemData)
         {
+            Unsubscribe();
+            ItemData = itemData;
+            Subscribe();
+            ChangeLevel();
+        }
+
+        // Reads the static data for the current level into LevelingStaticData and sets the sprites.
+        protected abstract void RefreshStaticData();
+
+        private void Subscribe()
+        {
+            ItemData.LevelChanged -= ChangeLevel;
+            ItemData.LevelChanged += ChangeLevel;
+        }
+
+        private void Unsubscribe()
+        {
+            if (ItemData != null)
+                ItemData.LevelChanged -= ChangeLevel;
+        }
+
+        private void ChangeLevel()
+        {
+            RefreshStaticData();
+
             if (LevelingStaticData == null || LevelingStaticData.ILevelTypeId == LevelTypeId.None)
             {
                 MainTypeImage.ChangeImageAlpha(Constants.Invisible);

@@ -11,27 +11,13 @@ namespace CodeBase.UI.Elements.Hud.WeaponUpgrades
         private InventoryUpgradeLevelStaticData _levelStaticData;
         private HeroWeaponTypeId _weaponTypeId;
 
-        private void OnEnable()
-        {
-            if (ItemData != null)
-                ItemData.LevelChanged += ChangeLevel;
-        }
-
-        private void OnDisable()
-        {
-            if (ItemData != null)
-                ItemData.LevelChanged -= ChangeLevel;
-        }
-
         public void Construct(UpgradeItemData upgradeItemData)
         {
-            base.Construct(upgradeItemData);
             _upgradeItemData = upgradeItemData;
-            ItemData.LevelChanged += ChangeLevel;
-            ChangeLevel();
+            base.Construct(upgradeItemData);
         }
 
-        private new void ChangeLevel()
+        protected override void RefreshStaticData()
         {
             _upgradeStaticData = StaticDataService.ForInventoryUpgrade(_upgradeItemData.UpgradeTypeId);
             _levelStaticData = StaticDataService.ForInventoryUpgradeLevel(_upgradeItemData.LevelTypeId);
@@ -39,8 +25,6 @@ namespace CodeBase.UI.Elements.Hud.WeaponUpgrades
 
             MainTypeImage.sprite = _upgradeStaticData.MainImage;
             LevelTypeImage.sprite = _levelStaticData.Level;
-
-            base.ChangeLevel();
         }
     }
 }

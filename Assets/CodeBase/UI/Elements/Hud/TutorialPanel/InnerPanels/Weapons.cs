@@ -1,4 +1,5 @@
 ﻿using CodeBase.Data.Progress;
+using CodeBase.Data.Progress.Weapons;
 using CodeBase.Services.Localization;
 using CodeBase.Services.PersistentProgress;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
         private bool _showRPG;
         private bool _showRL;
         private bool _showMortar;
+        private WeaponsData _weaponsData;
 
         public override void ShowForPc()
         {
@@ -37,11 +39,33 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
             _weaponsClick.Show();
         }
 
-        public void LoadProgressData(ProgressData progressData) =>
-            progressData.WeaponsData.CurrentWeaponChanged += HideWeaponClick;
+        private void OnDestroy() =>
+            Unsubscribe();
 
-        private void HideWeaponClick() =>
+        public void LoadProgressData(ProgressData progressData)
+        {
+            Unsubscribe();
+            _weaponsData = progressData.WeaponsData;
+            _weaponsData.CurrentWeaponChanged += HideWeaponClick;
+        }
+
+        private void HideWeaponClick()
+        {
+            // The weapons data lives for the whole session, the HUD is recreated every level.
+            if (this == null || _panel == null)
+            {
+                Unsubscribe();
+                return;
+            }
+
             _panel.HidePanel();
+        }
+
+        private void Unsubscribe()
+        {
+            if (_weaponsData != null)
+                _weaponsData.CurrentWeaponChanged -= HideWeaponClick;
+        }
 
         protected override void RuChosen() =>
             _weaponsClick.Text.text = LocalizationConstants.TutorialClickWeaponsIconRu;

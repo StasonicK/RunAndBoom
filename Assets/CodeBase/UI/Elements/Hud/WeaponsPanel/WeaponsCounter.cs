@@ -1,4 +1,5 @@
 ﻿using CodeBase.Data.Progress;
+using CodeBase.Data.Progress.Weapons;
 using CodeBase.Services;
 using CodeBase.Services.Localization;
 using CodeBase.Services.PersistentProgress;
@@ -21,14 +22,7 @@ namespace CodeBase.UI.Elements.Hud.WeaponsPanel
         private void OnEnable()
         {
             if (_progressData != null)
-            {
-                _progressData.WeaponsData.WeaponsAmmoData.GrenadeLauncherAmmoChanged +=
-                    ChangeGrenadeLauncherAmmo;
-                _progressData.WeaponsData.WeaponsAmmoData.RpgAmmoChanged += ChangeRpgAmmo;
-                _progressData.WeaponsData.WeaponsAmmoData.RocketLauncherAmmoChanged +=
-                    ChangeRocketLauncherAmmo;
-                _progressData.WeaponsData.WeaponsAmmoData.MortarAmmoChanged += ChangeMortarAmmo;
-            }
+                SubscribeAmmo();
 
             if (_localizationService == null)
                 _localizationService = AllServices.Container.Single<ILocalizationService>();
@@ -52,13 +46,22 @@ namespace CodeBase.UI.Elements.Hud.WeaponsPanel
                 _localizationService.LanguageChanged -= RefreshAmmo;
         }
 
+        private void SubscribeAmmo()
+        {
+            WeaponsAmmoData ammoData = _progressData.WeaponsData.WeaponsAmmoData;
+            ammoData.GrenadeLauncherAmmoChanged -= ChangeGrenadeLauncherAmmo;
+            ammoData.GrenadeLauncherAmmoChanged += ChangeGrenadeLauncherAmmo;
+            ammoData.RpgAmmoChanged -= ChangeRpgAmmo;
+            ammoData.RpgAmmoChanged += ChangeRpgAmmo;
+            ammoData.RocketLauncherAmmoChanged -= ChangeRocketLauncherAmmo;
+            ammoData.RocketLauncherAmmoChanged += ChangeRocketLauncherAmmo;
+            ammoData.MortarAmmoChanged -= ChangeMortarAmmo;
+            ammoData.MortarAmmoChanged += ChangeMortarAmmo;
+        }
+
         private void Construct()
         {
-            _progressData.WeaponsData.WeaponsAmmoData.GrenadeLauncherAmmoChanged +=
-                ChangeGrenadeLauncherAmmo;
-            _progressData.WeaponsData.WeaponsAmmoData.RpgAmmoChanged += ChangeRpgAmmo;
-            _progressData.WeaponsData.WeaponsAmmoData.RocketLauncherAmmoChanged += ChangeRocketLauncherAmmo;
-            _progressData.WeaponsData.WeaponsAmmoData.MortarAmmoChanged += ChangeMortarAmmo;
+            SubscribeAmmo();
             _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.GrenadeLauncher);
             _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.RPG);
             _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.RocketLauncher);

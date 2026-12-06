@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using CodeBase.UI.Windows.Common;
 using TMPro;
 using UnityEngine;
@@ -14,34 +15,14 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel
         [SerializeField] private TextMeshProUGUI _weaponsText;
         [SerializeField] private TextMeshProUGUI _leaderBoardText;
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            _settingsText.text = LocalizationConstants.TutorialSettingsRu;
-            _aimText.text = LocalizationConstants.TutorialRotationRu;
-            _movementText.text = LocalizationConstants.TutorialMovementRu;
-            _shootText.text = LocalizationConstants.TutorialShootRu;
-            _weaponsText.text = LocalizationConstants.TutorialWeaponsRu;
-            _leaderBoardText.text = LocalizationConstants.TutorialLeaderBoardRu;
-        }
-
-        protected override void TrChosen()
-        {
-            _settingsText.text = LocalizationConstants.TutorialSettingsTr;
-            _aimText.text = LocalizationConstants.TutorialRotationTr;
-            _movementText.text = LocalizationConstants.TutorialMovementTr;
-            _shootText.text = LocalizationConstants.TutorialShootTr;
-            _weaponsText.text = LocalizationConstants.TutorialWeaponsTr;
-            _leaderBoardText.text = LocalizationConstants.TutorialLeaderBoardTr;
-        }
-
-        protected override void EnChosen()
-        {
-            _settingsText.text = LocalizationConstants.TutorialSettingsEn;
-            _aimText.text = LocalizationConstants.TutorialRotationEn;
-            _movementText.text = LocalizationConstants.TutorialMovementEn;
-            _shootText.text = LocalizationConstants.TutorialShootEn;
-            _weaponsText.text = LocalizationConstants.TutorialWeaponsEn;
-            _leaderBoardText.text = LocalizationConstants.TutorialLeaderBoardEn;
+            _settingsText.text = LocalizationConstants.TutorialSettings.Get(language);
+            _aimText.text = LocalizationConstants.TutorialRotation.Get(language);
+            _movementText.text = LocalizationConstants.TutorialMovement.Get(language);
+            _shootText.text = LocalizationConstants.TutorialShoot.Get(language);
+            _weaponsText.text = LocalizationConstants.TutorialWeapons.Get(language);
+            _leaderBoardText.text = LocalizationConstants.TutorialLeaderBoard.Get(language);
         }
     }
 }

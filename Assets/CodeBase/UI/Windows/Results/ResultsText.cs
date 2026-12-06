@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using CodeBase.UI.Windows.Common;
 using TMPro;
 using UnityEngine;
@@ -11,28 +12,12 @@ namespace CodeBase.UI.Windows.Results
         [SerializeField] private TextMeshProUGUI _restartText;
         [SerializeField] private TextMeshProUGUI _nextText;
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            Title.text = LocalizationConstants.ResultsTitleRu;
-            _playTimeSecText.text = LocalizationConstants.ResultsSecRu;
-            _restartText.text = LocalizationConstants.RestartRu;
-            _nextText.text = LocalizationConstants.NextRu;
-        }
-
-        protected override void TrChosen()
-        {
-            Title.text = LocalizationConstants.ResultsTitleTr;
-            _playTimeSecText.text = LocalizationConstants.ResultsSecTr;
-            _restartText.text = LocalizationConstants.RestartTr;
-            _nextText.text = LocalizationConstants.NextTr;
-        }
-
-        protected override void EnChosen()
-        {
-            Title.text = LocalizationConstants.ResultsTitleEn;
-            _playTimeSecText.text = LocalizationConstants.ResultsSecEn;
-            _restartText.text = LocalizationConstants.RestartEn;
-            _nextText.text = LocalizationConstants.NextEn;
+            Title.text = LocalizationConstants.ResultsTitle.Get(language);
+            _playTimeSecText.text = LocalizationConstants.ResultsSec.Get(language);
+            _restartText.text = LocalizationConstants.Restart.Get(language);
+            _nextText.text = LocalizationConstants.Next.Get(language);
         }
     }
 }

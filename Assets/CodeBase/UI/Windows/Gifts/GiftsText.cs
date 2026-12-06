@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using CodeBase.UI.Windows.Common;
 using TMPro;
 using UnityEngine;
@@ -9,22 +10,10 @@ namespace CodeBase.UI.Windows.Gifts
     {
         [SerializeField] private TextMeshProUGUI _nextText;
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            Title.text = LocalizationConstants.FinishTitleRu;
-            _nextText.text = LocalizationConstants.NextRu;
-        }
-
-        protected override void TrChosen()
-        {
-            Title.text = LocalizationConstants.FinishTitleTr;
-            _nextText.text = LocalizationConstants.NextTr;
-        }
-
-        protected override void EnChosen()
-        {
-            Title.text = LocalizationConstants.FinishTitleEn;
-            _nextText.text = LocalizationConstants.NextEn;
+            Title.text = LocalizationConstants.FinishTitle.Get(language);
+            _nextText.text = LocalizationConstants.Next.Get(language);
         }
     }
 }

@@ -11,17 +11,5 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
 
         public override void ShowForMobile() =>
             gameObject.SetActive(false);
-
-        protected override void RuChosen()
-        {
-        }
-
-        protected override void TrChosen()
-        {
-        }
-
-        protected override void EnChosen()
-        {
-        }
     }
 }

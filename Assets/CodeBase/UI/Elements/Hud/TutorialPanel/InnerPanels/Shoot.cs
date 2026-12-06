@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using UnityEngine;
 
 namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
@@ -20,22 +21,10 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
             _lmbClick.Hide();
         }
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            _lmbClick.Text.text = LocalizationConstants.TutorialLmbRu;
-            _buttonClick.Text.text = LocalizationConstants.TutorialShootButtonRu;
-        }
-
-        protected override void TrChosen()
-        {
-            _lmbClick.Text.text = LocalizationConstants.TutorialLmbTr;
-            _buttonClick.Text.text = LocalizationConstants.TutorialShootButtonTr;
-        }
-
-        protected override void EnChosen()
-        {
-            _lmbClick.Text.text = LocalizationConstants.TutorialLmbEn;
-            _buttonClick.Text.text = LocalizationConstants.TutorialShootButtonEn;
+            _lmbClick.Text.text = LocalizationConstants.TutorialLmb.Get(language);
+            _buttonClick.Text.text = LocalizationConstants.TutorialShootButton.Get(language);
         }
     }
 }

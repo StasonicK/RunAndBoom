@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using CodeBase.UI.Windows.Common;
 using TMPro;
 using UnityEngine;
@@ -13,31 +14,13 @@ namespace CodeBase.UI.Elements.Hud
         [SerializeField] private TextMeshProUGUI _rocketLauncherText;
         [SerializeField] private TextMeshProUGUI _mortarText;
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            _levelTitle.text = LocalizationConstants.HudLevelRu;
-            _grenadeLauncherText.text = LocalizationConstants.HudGrenadeLauncherRu;
-            _rpgText.text = LocalizationConstants.HudRpgRu;
-            _rocketLauncherText.text = LocalizationConstants.HudRocketLauncherRu;
-            _mortarText.text = LocalizationConstants.HudMortarRu;
-        }
-
-        protected override void TrChosen()
-        {
-            _levelTitle.text = LocalizationConstants.HudLevelTr;
-            _grenadeLauncherText.text = LocalizationConstants.HudGrenadeLauncherTr;
-            _rpgText.text = LocalizationConstants.HudRpgTr;
-            _rocketLauncherText.text = LocalizationConstants.HudRocketLauncherTr;
-            _mortarText.text = LocalizationConstants.HudMortarTr;
-        }
-
-        protected override void EnChosen()
-        {
-            _levelTitle.text = LocalizationConstants.HudLevelEn;
-            _grenadeLauncherText.text = LocalizationConstants.HudGrenadeLauncherEn;
-            _rpgText.text = LocalizationConstants.HudRpgEn;
-            _rocketLauncherText.text = LocalizationConstants.HudRocketLauncherEn;
-            _mortarText.text = LocalizationConstants.HudMortarEn;
+            _levelTitle.text = LocalizationConstants.HudLevel.Get(language);
+            _grenadeLauncherText.text = LocalizationConstants.HudGrenadeLauncher.Get(language);
+            _rpgText.text = LocalizationConstants.HudRpg.Get(language);
+            _rocketLauncherText.text = LocalizationConstants.HudRocketLauncher.Get(language);
+            _mortarText.text = LocalizationConstants.HudMortar.Get(language);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using UnityEngine;
 
 namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
@@ -20,22 +21,10 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
             _lookMouse.Hide();
         }
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            _lookJoustick.Text.text = LocalizationConstants.TutorialLookJoystickRu;
-            _lookMouse.Text.text = LocalizationConstants.TutorialLookMouseRu;
-        }
-
-        protected override void TrChosen()
-        {
-            _lookJoustick.Text.text = LocalizationConstants.TutorialLookJoystickTr;
-            _lookMouse.Text.text = LocalizationConstants.TutorialLookMouseTr;
-        }
-
-        protected override void EnChosen()
-        {
-            _lookJoustick.Text.text = LocalizationConstants.TutorialLookJoystickEn;
-            _lookMouse.Text.text = LocalizationConstants.TutorialLookMouseEn;
+            _lookJoustick.Text.text = LocalizationConstants.TutorialLookJoystick.Get(language);
+            _lookMouse.Text.text = LocalizationConstants.TutorialLookMouse.Get(language);
         }
     }
 }

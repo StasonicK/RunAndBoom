@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using UnityEngine;
 
 namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
@@ -29,31 +30,13 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
             _moveJoystick.Show();
         }
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            _moveForward.Text.text = LocalizationConstants.TutorialForwardButtonRu;
-            _moveBack.Text.text = LocalizationConstants.TutorialBackButtonRu;
-            _moveLeft.Text.text = LocalizationConstants.TutorialLeftButtonRu;
-            _moveRight.Text.text = LocalizationConstants.TutorialRightButtonRu;
-            _moveJoystick.Text.text = LocalizationConstants.TutorialMoveJoystickRu;
-        }
-
-        protected override void TrChosen()
-        {
-            _moveForward.Text.text = LocalizationConstants.TutorialForwardButtonTr;
-            _moveBack.Text.text = LocalizationConstants.TutorialBackButtonTr;
-            _moveLeft.Text.text = LocalizationConstants.TutorialLeftButtonTr;
-            _moveRight.Text.text = LocalizationConstants.TutorialRightButtonTr;
-            _moveJoystick.Text.text = LocalizationConstants.TutorialMoveJoystickTr;
-        }
-
-        protected override void EnChosen()
-        {
-            _moveForward.Text.text = LocalizationConstants.TutorialForwardButtonEn;
-            _moveBack.Text.text = LocalizationConstants.TutorialBackButtonEn;
-            _moveLeft.Text.text = LocalizationConstants.TutorialLeftButtonEn;
-            _moveRight.Text.text = LocalizationConstants.TutorialRightButtonEn;
-            _moveJoystick.Text.text = LocalizationConstants.TutorialMoveJoystickEn;
+            _moveForward.Text.text = LocalizationConstants.TutorialForwardButton.Get(language);
+            _moveBack.Text.text = LocalizationConstants.TutorialBackButton.Get(language);
+            _moveLeft.Text.text = LocalizationConstants.TutorialLeftButton.Get(language);
+            _moveRight.Text.text = LocalizationConstants.TutorialRightButton.Get(language);
+            _moveJoystick.Text.text = LocalizationConstants.TutorialMoveJoystick.Get(language);
         }
     }
 }

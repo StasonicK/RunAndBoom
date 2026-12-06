@@ -27,24 +27,12 @@ namespace CodeBase.UI.Windows.Common
         private void Start() =>
             ChangeText();
 
-        protected abstract void RuChosen();
-        protected abstract void EnChosen();
-        protected abstract void TrChosen();
-
-        public void ChangeText()
+        // Sets every text of this element for the language.
+        protected virtual void ApplyTexts(Language language)
         {
-            switch (AllServices.Container.Single<ILocalizationService>().Language)
-            {
-                case Language.RU:
-                    RuChosen();
-                    break;
-                case Language.TR:
-                    TrChosen();
-                    break;
-                default:
-                    EnChosen();
-                    break;
-            }
         }
+
+        public void ChangeText() =>
+            ApplyTexts(AllServices.Container.Single<ILocalizationService>().Language);
     }
 }

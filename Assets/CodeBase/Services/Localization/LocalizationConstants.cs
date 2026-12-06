@@ -2,195 +2,219 @@
 {
     public static class LocalizationConstants
     {
-        public static string LoadingRu = "Загрузка..";
-        public static string LoadingEn = "Loading..";
-        public static string LoadingTr = "Yükleniyor..";
+        public static readonly LocalizedText Loading = new(
+            ru: "Загрузка..",
+            en: "Loading..",
+            tr: "Yükleniyor..");
 
-        public static string StartTitleRu = "Подготовиться!";
-        public static string StartTitleEn = "Get ready!";
-        public static string StartTitleTr = "Hazır olun!";
+        public static readonly LocalizedText SettingsTitle = new(
+            ru: "Настройки",
+            en: "Settings",
+            tr: "Ayarlar");
 
-        public static string StartButtonRu = "Играть";
-        public static string StartButtonEn = "Play";
-        public static string StartButtonTr = "Oyun";
+        public static readonly LocalizedText DeathTitle = new(
+            ru: "Вы умерли",
+            en: "You are dead",
+            tr: "Sen öldün");
 
-        public static string SettingsTitleRu = "Настройки";
-        public static string SettingsTitleEn = "Settings";
-        public static string SettingsTitleTr = "Ayarlar";
+        public static readonly LocalizedText DeathRecover = new(
+            ru: "Вылечиться",
+            en: "Recover",
+            tr: "Tedavi");
 
-        public static string DeathTitleRu = "Вы умерли";
-        public static string DeathTitleEn = "You are dead";
-        public static string DeathTitleTr = "Sen öldün";
+        public static readonly LocalizedText Restart = new(
+            ru: "Рестарт",
+            en: "Restart",
+            tr: "Yeniden başlat");
 
-        public static string DeathRecoverRu = "Вылечиться";
-        public static string DeathRecoverEn = "Recover";
-        public static string DeathRecoverTr = "Tedavi";
+        public static readonly LocalizedText StartNewGame = new(
+            ru: "Начать новую игру",
+            en: "Start new game",
+            tr: "Yeni bir oyun başlatın");
 
-        public static string RestartRu = "Рестарт";
-        public static string RestartEn = "Restart";
-        public static string RestartTr = "Yeniden başlat";
+        public static readonly LocalizedText ShopTitle = new(
+            ru: "Магазин",
+            en: "Shop",
+            tr: "Dükkan");
 
-        public static string StartNewGameRu = "Начать новую игру";
-        public static string StartNewGameEn = "Start new game";
-        public static string StartNewGameTr = "Yeni bir oyun başlatın";
+        public static readonly LocalizedText ShopRefresh = new(
+            ru: "Обновить",
+            en: "Refresh",
+            tr: "Yenile");
 
-        public static string ShopTitleRu = "Магазин";
-        public static string ShopTitleEn = "Shop";
-        public static string ShopTitleTr = "Dükkan";
+        public static readonly LocalizedText ShopSkip = new(
+            ru: "Пропустить",
+            en: "Skip",
+            tr: "Atla");
 
-        public static string ShopRefreshRu = "Обновить";
-        public static string ShopRefreshEn = "Refresh";
-        public static string ShopRefreshTr = "Yenile";
+        public static readonly LocalizedText FinishTitle = new(
+            ru: "Выбери подарок",
+            en: "Choose a gift",
+            tr: "Bir hediye seçin");
 
-        public static string ShopSkipRu = "Пропустить";
-        public static string ShopSkipEn = "Skip";
-        public static string ShopSkipTr = "Atla";
+        public static readonly LocalizedText Next = new(
+            ru: "Далее",
+            en: "Next",
+            tr: "Sonraki");
 
-        public static string FinishTitleRu = "Выбери подарок";
-        public static string FinishTitleEn = "Choose a gift";
-        public static string FinishTitleTr = "Bir hediye seçin";
+        public static readonly LocalizedText HudLevel = new(
+            ru: "Уровень",
+            en: "Level",
+            tr: "Seviye");
 
-        public static string NextRu = "Далее";
-        public static string NextEn = "Next";
-        public static string NextTr = "Sonraki";
+        public static readonly LocalizedText HudGrenadeLauncher = new(
+            ru: "Гранатомёт",
+            en: "Grenade launcher",
+            tr: "El bombası fırlatıcı");
 
-        public static string HudLevelRu = "Уровень";
-        public static string HudLevelEn = "Level";
-        public static string HudLevelTr = "Seviye";
+        public static readonly LocalizedText HudRpg = new(
+            ru: "РПГ",
+            en: "RPG",
+            tr: "RPG");
 
-        public static string HudGrenadeLauncherRu = "Гранатомёт";
-        public static string HudGrenadeLauncherEn = "Grenade launcher";
-        public static string HudGrenadeLauncherTr = "El bombası fırlatıcı";
+        public static readonly LocalizedText HudRocketLauncher = new(
+            ru: "Ракетница",
+            en: "Rocket launcher",
+            tr: "Roketatar");
 
-        public static string HudRpgRu = "РПГ";
-        public static string HudRpgEn = "RPG";
-        public static string HudRpgTr = "RPG";
+        public static readonly LocalizedText HudMortar = new(
+            ru: "Мортира",
+            en: "Mortar",
+            tr: "Harç");
 
-        public static string HudRocketLauncherRu = "Ракетница";
-        public static string HudRocketLauncherEn = "Rocket launcher";
-        public static string HudRocketLauncherTr = "Roketatar";
+        public static readonly LocalizedText TutorialSettings = new(
+            ru: "Настройки",
+            en: "Settings",
+            tr: "Ayarlar");
 
-        public static string HudMortarRu = "Мортира";
-        public static string HudMortarEn = "Mortar";
-        public static string HudMortarTr = "Harç";
+        public static readonly LocalizedText TutorialRotation = new(
+            ru: "Поворот",
+            en: "Rotation",
+            tr: "Rotasyon");
 
-        public static string TutorialSettingsRu = "Настройки";
-        public static string TutorialSettingsEn = "Settings";
-        public static string TutorialSettingsTr = "Ayarlar";
+        public static readonly LocalizedText TutorialLookJoystick = new(
+            ru: "Правый невидимый джойстик",
+            en: "Right invisible joystick",
+            tr: "Sağ görünmez kumanda kolu");
 
-        public static string TutorialRotationRu = "Поворот";
-        public static string TutorialRotationEn = "Rotation";
-        public static string TutorialRotationTr = "Rotasyon";
+        public static readonly LocalizedText TutorialLookMouse = new(
+            ru: "Мышка",
+            en: "Mouse",
+            tr: "Faresi");
 
-        public static string TutorialLookJoystickRu = "Правый невидимый джойстик";
-        public static string TutorialLookJoystickEn = "Right invisible joystick";
-        public static string TutorialLookJoystickTr = "Sağ görünmez kumanda kolu";
+        public static readonly LocalizedText TutorialShoot = new(
+            ru: "Стрелять",
+            en: "Shoot",
+            tr: "Ateş et");
 
-        public static string TutorialLookMouseRu = "Мышка";
-        public static string TutorialLookMouseEn = "Mouse";
-        public static string TutorialLookMouseTr = "Faresi";
+        public static readonly LocalizedText TutorialLmb = new(
+            ru: "ЛКМ",
+            en: "LMB",
+            tr: "SFD");
 
-        public static string TutorialShootRu = "Стрелять";
-        public static string TutorialShootEn = "Shoot";
-        public static string TutorialShootTr = "Ateş et";
+        public static readonly LocalizedText TutorialShootButton = new(
+            ru: "Кнопка стрельбы",
+            en: "Shoot button",
+            tr: "Ateş düğmesi");
 
-        public static string TutorialLmbRu = "ЛКМ";
-        public static string TutorialLmbEn = "LMB";
-        public static string TutorialLmbTr = "SFD";
+        public static readonly LocalizedText TutorialMovement = new(
+            ru: "Передвижение",
+            en: "Movement",
+            tr: "Taşınmak");
 
-        public static string TutorialShootButtonRu = "Кнопка стрельбы";
-        public static string TutorialShootButtonEn = "Shoot button";
-        public static string TutorialShootButtonTr = "Ateş düğmesi";
+        public static readonly LocalizedText TutorialForwardButton = new(
+            ru: "Ц",
+            en: "W",
+            tr: "W");
 
-        public static string TutorialMovementRu = "Передвижение";
-        public static string TutorialMovementEn = "Movement";
-        public static string TutorialMovementTr = "Taşınmak";
+        public static readonly LocalizedText TutorialBackButton = new(
+            ru: "Ы",
+            en: "S",
+            tr: "S");
 
-        public static string TutorialForwardButtonRu = "Ц";
-        public static string TutorialForwardButtonEn = "W";
-        public static string TutorialForwardButtonTr = "W";
+        public static readonly LocalizedText TutorialLeftButton = new(
+            ru: "Ф",
+            en: "A",
+            tr: "A");
 
-        public static string TutorialBackButtonRu = "Ы";
-        public static string TutorialBackButtonEn = "S";
-        public static string TutorialBackButtonTr = "S";
+        public static readonly LocalizedText TutorialRightButton = new(
+            ru: "В",
+            en: "D",
+            tr: "D");
 
-        public static string TutorialLeftButtonRu = "Ф";
-        public static string TutorialLeftButtonEn = "A";
-        public static string TutorialLeftButtonTr = "A";
+        public static readonly LocalizedText TutorialMoveJoystick = new(
+            ru: "Левый джойстик",
+            en: "Left joystick",
+            tr: "Sol kumanda kolu");
 
-        public static string TutorialRightButtonRu = "В";
-        public static string TutorialRightButtonEn = "D";
-        public static string TutorialRightButtonTr = "D";
+        public static readonly LocalizedText TutorialWeapons = new(
+            ru: "Оружие",
+            en: "Weapons",
+            tr: "Silahlar");
 
-        public static string TutorialMoveJoystickRu = "Левый джойстик";
-        public static string TutorialMoveJoystickEn = "Left joystick";
-        public static string TutorialMoveJoystickTr = "Sol kumanda kolu";
+        public static readonly LocalizedText TutorialLeaderBoard = new(
+            ru: "Таблица лидеров",
+            en: "Leader board",
+            tr: "Li̇der panosu");
 
-        public static string TutorialWeaponsRu = "Оружие";
-        public static string TutorialWeaponsEn = "Weapons";
-        public static string TutorialWeaponsTr = "Silahlar";
+        public static readonly LocalizedText TutorialClickWeaponsIcon = new(
+            ru: "Нажмите иконку оружия",
+            en: "Click weapons icon",
+            tr: "Silah simgesine tıklayın");
 
-        public static string TutorialLeaderBoardRu = "Таблица лидеров";
-        public static string TutorialLeaderBoardEn = "Leader board";
-        public static string TutorialLeaderBoardTr = "Li̇der panosu";
+        public static readonly LocalizedText ResultsTitle = new(
+            ru: "Итоги",
+            en: "Result",
+            tr: "Sonuçlar");
 
-        public static string TutorialClickWeaponsIconRu = "Нажмите иконку оружия";
-        public static string TutorialClickWeaponsIconEn = "Click weapons icon";
-        public static string TutorialClickWeaponsIconTr = "Silah simgesine tıklayın";
+        public static readonly LocalizedText ResultsSec = new(
+            ru: "сек",
+            en: "sec",
+            tr: "san");
 
-        public static string ResultsTitleRu = "Итоги";
-        public static string ResultsTitleEn = "Result";
-        public static string ResultsTitleTr = "Sonuçlar";
+        public static readonly LocalizedText AuthorizationTitle = new(
+            ru: "Авторизация",
+            en: "Authorization",
+            tr: "Yetkilendirme");
 
-        public static string ResultsSecRu = "сек";
-        public static string ResultsSecEn = "sec";
-        public static string ResultsSecTr = "san";
+        public static readonly LocalizedText AuthorizationMessage = new(
+            ru: "Чтобы получить доступ к таблице лидеров, необходимо авторизоваться",
+            en: "To access the leaderboard, you must be logged in",
+            tr: "Liderlik tablosuna erişmek için giriş yapmış olmanız gerekir");
 
-        public static string AuthorizationTitleRu = "Авторизация";
-        public static string AuthorizationTitleEn = "Authorization";
-        public static string AuthorizationTitleTr = "Yetkilendirme";
+        public static readonly LocalizedText Apply = new(
+            ru: "Принять",
+            en: "Apply",
+            tr: "Başvurmak");
 
-        public static string AuthorizationMessageRu =
-            "Чтобы получить доступ к таблице лидеров, необходимо авторизоваться";
+        public static readonly LocalizedText Deny = new(
+            ru: "Отклонить",
+            en: "Deny",
+            tr: "Reddet");
 
-        public static string AuthorizationMessageEn = "To access the leaderboard, you must be logged in";
-        public static string AuthorizationMessageTr = "Liderlik tablosuna erişmek için giriş yapmış olmanız gerekir";
+        public static readonly LocalizedText LeaderBoardTitle = new(
+            ru: "Таблица лидеров",
+            en: "Leader board",
+            tr: "Li̇der panosu");
 
-        public static string ApplyRu = "Принять";
-        public static string ApplyEn = "Apply";
-        public static string ApplyTr = "Başvurmak";
+        public static readonly LocalizedText GameFinishedTitle = new(
+            ru: "Игра пройдена!",
+            en: "End of the game",
+            tr: "Oyun sonu");
 
-        public static string DenyRu = "Отклонить";
-        public static string DenyEn = "Deny";
-        public static string DenyTr = "Reddet";
+        public static readonly LocalizedText GameEndWriteReview = new(
+            ru: "Пожалуйста, напишите отзыв :)",
+            en: "Please write a review :)",
+            tr: "Lütfen bir yorum yazın :)");
 
-        public static string LeaderBoardTitleRu = "Таблица лидеров";
-        public static string LeaderBoardTitleEn = "Leader board";
-        public static string LeaderBoardTitleTr = "Li̇der panosu";
+        public static readonly LocalizedText GameEndStartNewStardardGame = new(
+            ru: "Начать игру на Стандартной сложности (доступно всё оружие)",
+            en: "Start the game on Standard difficulty (all weapons available)",
+            tr: "Oyuna Standart zorluk seviyesinde başlayın (tüm silahlar mevcut)");
 
-        public static string GameFinishedTitleRu = "Игра пройдена!";
-        public static string GameFinishedTitleEn = "End of the game";
-        public static string GameFinishedTitleTr = "Oyun sonu";
-
-        public static string GameEndWriteReviewRu = "Пожалуйста, напишите отзыв :)";
-        public static string GameEndWriteReviewEn = "Please write a review :)";
-        public static string GameEndWriteReviewTr = "Lütfen bir yorum yazın :)";
-
-        public static string GameEndStartNewStardardGameRu =
-            "Начать игру на Стандартной сложности (доступно всё оружие)";
-
-        public static string GameEndStartNewStardardGameEn =
-            "Start the game on Standard difficulty (all weapons available)";
-
-        public static string GameEndStartNewStardardGameTr =
-            "Oyuna Standart zorluk seviyesinde başlayın (tüm silahlar mevcut)";
-
-        public static string GameEndStartNewAsianGameRu = "Начать игру на Азиатской сложности (начало с гранатомётом)";
-
-        public static string GameEndStartNewAsianGameEn =
-            "Start the game on Asian difficulty (start with a grenade launcher)";
-
-        public static string GameEndStartNewAsianGameTr =
-            "Oyuna Asya zorluğunda başlayın (bir el bombası fırlatıcısıyla başlayın)";
+        public static readonly LocalizedText GameEndStartNewAsianGame = new(
+            ru: "Начать игру на Азиатской сложности (начало с гранатомётом)",
+            en: "Start the game on Asian difficulty (start with a grenade launcher)",
+            tr: "Oyuna Asya zorluğunda başlayın (bir el bombası fırlatıcısıyla başlayın)");
     }
 }

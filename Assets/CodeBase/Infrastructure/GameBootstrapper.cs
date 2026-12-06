@@ -28,18 +28,7 @@ namespace CodeBase.Infrastructure
 
         private void SetLoadingText(Language language, LoadingCurtain loadingCurtain)
         {
-            switch (language)
-            {
-                case Language.RU:
-                    loadingCurtain.GetComponentInChildren<Text>().text = LocalizationConstants.LoadingRu;
-                    break;
-                case Language.TR:
-                    loadingCurtain.GetComponentInChildren<Text>().text = LocalizationConstants.LoadingTr;
-                    break;
-                case Language.EN:
-                    loadingCurtain.GetComponentInChildren<Text>().text = LocalizationConstants.LoadingEn;
-                    break;
-            }
+            loadingCurtain.GetComponentInChildren<Text>().text = LocalizationConstants.Loading.Get(language);
         }
 
         private Language GetLanguage()

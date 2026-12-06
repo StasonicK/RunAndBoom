@@ -1,4 +1,5 @@
-﻿using CodeBase.Services.Localization;
+﻿using CodeBase.Data.Settings;
+using CodeBase.Services.Localization;
 using CodeBase.UI.Windows.Common;
 using TMPro;
 using UnityEngine;
@@ -11,28 +12,12 @@ namespace CodeBase.UI.Windows.Authorization
         [SerializeField] private TextMeshProUGUI _applyText;
         [SerializeField] private TextMeshProUGUI _denyText;
 
-        protected override void RuChosen()
+        protected override void ApplyTexts(Language language)
         {
-            Title.text = LocalizationConstants.AuthorizationTitleRu;
-            _messageText.text = LocalizationConstants.AuthorizationMessageRu;
-            _applyText.text = LocalizationConstants.ApplyRu;
-            _denyText.text = LocalizationConstants.DenyRu;
-        }
-
-        protected override void TrChosen()
-        {
-            Title.text = LocalizationConstants.AuthorizationTitleTr;
-            _messageText.text = LocalizationConstants.AuthorizationMessageTr;
-            _applyText.text = LocalizationConstants.ApplyTr;
-            _denyText.text = LocalizationConstants.DenyTr;
-        }
-
-        protected override void EnChosen()
-        {
-            Title.text = LocalizationConstants.AuthorizationTitleEn;
-            _messageText.text = LocalizationConstants.AuthorizationMessageEn;
-            _applyText.text = LocalizationConstants.ApplyEn;
-            _denyText.text = LocalizationConstants.DenyEn;
+            Title.text = LocalizationConstants.AuthorizationTitle.Get(language);
+            _messageText.text = LocalizationConstants.AuthorizationMessage.Get(language);
+            _applyText.text = LocalizationConstants.Apply.Get(language);
+            _denyText.text = LocalizationConstants.Deny.Get(language);
         }
     }
 }

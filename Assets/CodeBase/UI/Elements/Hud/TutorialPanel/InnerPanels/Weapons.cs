@@ -1,5 +1,6 @@
 ﻿using CodeBase.Data.Progress;
 using CodeBase.Data.Progress.Weapons;
+using CodeBase.Data.Settings;
 using CodeBase.Services.Localization;
 using CodeBase.Services.PersistentProgress;
 using UnityEngine;
@@ -67,13 +68,7 @@ namespace CodeBase.UI.Elements.Hud.TutorialPanel.InnerPanels
                 _weaponsData.CurrentWeaponChanged -= HideWeaponClick;
         }
 
-        protected override void RuChosen() =>
-            _weaponsClick.Text.text = LocalizationConstants.TutorialClickWeaponsIconRu;
-
-        protected override void TrChosen() =>
-            _weaponsClick.Text.text = LocalizationConstants.TutorialClickWeaponsIconTr;
-
-        protected override void EnChosen() =>
-            _weaponsClick.Text.text = LocalizationConstants.TutorialClickWeaponsIconEn;
+        protected override void ApplyTexts(Language language) =>
+            _weaponsClick.Text.text = LocalizationConstants.TutorialClickWeaponsIcon.Get(language);
     }
 }

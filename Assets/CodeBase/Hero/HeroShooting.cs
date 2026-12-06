@@ -49,7 +49,8 @@ namespace CodeBase.Hero
             _heroWeaponAppearance = weaponPrefab.GetComponent<HeroWeaponAppearance>();
             _waitForSeconds = new WaitForSeconds(ShootDelay);
 
-            if (!_isInitial)
+            // Mid-reload, shooting turns on when the reload ends.
+            if (!_isInitial && !_heroReloading.IsReloading)
                 TurnOn();
         }
 

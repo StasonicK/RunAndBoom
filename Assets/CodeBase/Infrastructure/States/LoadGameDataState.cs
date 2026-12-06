@@ -58,8 +58,8 @@ namespace CodeBase.Infrastructure.States
 
             _settingsData.Validate();
 
-            if (_progressData != null)
-                _localizationService.ChangeLanguage(_language);
+            // New settings are created with the system language, so this covers both cases.
+            _localizationService.ChangeLanguage(_settingsData.Language);
 
             _progressService.SetProgressData(_progressData);
             _progressService.SetSettingsData(_settingsData);

@@ -98,7 +98,7 @@ namespace CodeBase.Hero
         {
             _weaponTypeId = heroWeaponStaticData.WeaponTypeId;
             _baseCooldown = heroWeaponStaticData.Cooldown;
-            _currentAttackCooldown = 0f;
+            // The reload keeps running: resetting it here let a weapon switch skip the reload.
 
             if (_progressData != null)
                 SetCooldown();
@@ -122,6 +122,8 @@ namespace CodeBase.Hero
                 }
             }
         }
+
+        public bool IsReloading => !CooldownUp();
 
         private bool CooldownUp() =>
             _currentAttackCooldown <= 0;

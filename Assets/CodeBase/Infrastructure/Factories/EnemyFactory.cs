@@ -56,8 +56,8 @@ namespace CodeBase.Infrastructure.Factories
             EnemyStaticData enemyData = _staticData.ForEnemy(typeId);
             EnemyWeaponStaticData enemyWeaponStaticData = _staticData.ForEnemyWeapon(enemyData.EnemyWeaponTypeId);
             GameObject prefab = await _assets.Load<GameObject>(enemyData.PrefabReference);
-            GameObject enemy = Object.Instantiate(prefab, parent.position, Quaternion.identity, parent);
-            enemy.transform.position.AddY(Constants.AdditionYToEnemy);
+            GameObject enemy = Object.Instantiate(prefab, parent.position.AddY(Constants.AdditionYToEnemy),
+                Quaternion.identity, parent);
             EnemyDeath death = enemy.GetComponent<EnemyDeath>();
             enemy.GetComponentInChildren<EnemyWeaponAppearance>()?.Construct(death, typeId, enemyWeaponStaticData);
             enemy.GetComponent<EnemyDeath>()

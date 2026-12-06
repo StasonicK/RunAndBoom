@@ -49,7 +49,13 @@ namespace CodeBase.Enemy
         public void On() =>
             _run = true;
 
-        public void Off() =>
+        public void Off()
+        {
             _run = false;
+
+            // Off is called on death: an attack left enabled kept turning the corpse to the hero.
+            if (_attack != null)
+                _attack.enabled = false;
+        }
     }
 }

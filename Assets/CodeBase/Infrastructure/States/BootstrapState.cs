@@ -115,7 +115,13 @@ namespace CodeBase.Infrastructure.States
         private void SetTargetFrameRate()
         {
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = Screen.currentResolution.refreshRate;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Any other value makes WebGL time frames with timers instead of the browser's frame callback.
+            Application.targetFrameRate = -1;
+#else
+            int refreshRate = (int)System.Math.Round(Screen.currentResolution.refreshRateRatio.value);
+            Application.targetFrameRate = refreshRate > 0 ? refreshRate : -1;
+#endif
         }
     }
 }

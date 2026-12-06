@@ -16,6 +16,8 @@ namespace CodeBase.Enemy
         private readonly int _deathStateHash = Animator.StringToHash("Death");
 
         private Animator _animator;
+        private bool _isMoving;
+        private bool _isMovingSet;
 
         public AnimatorState State { get; private set; }
 
@@ -25,11 +27,26 @@ namespace CodeBase.Enemy
         private void Awake() =>
             _animator = GetComponent<Animator>();
 
+        // The Animator resets its parameters when the object is deactivated.
+        private void OnEnable() =>
+            _isMovingSet = false;
+
+        // Called every frame by AnimateAlongAgent: only touch the Animator when the value changes.
         public void Move() =>
-            _animator.SetBool(_isMovingTriggerHash, true);
+            SetMoving(true);
 
         public void StopMoving() =>
-            _animator.SetBool(_isMovingTriggerHash, false);
+            SetMoving(false);
+
+        private void SetMoving(bool isMoving)
+        {
+            if (_isMovingSet && _isMoving == isMoving)
+                return;
+
+            _animator.SetBool(_isMovingTriggerHash, isMoving);
+            _isMoving = isMoving;
+            _isMovingSet = true;
+        }
 
         public void PlayAttack() =>
             _animator.SetTrigger(_attackTriggerHash);

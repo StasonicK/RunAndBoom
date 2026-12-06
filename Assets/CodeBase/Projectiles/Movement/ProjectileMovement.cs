@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using CodeBase.Data.Progress;
 using CodeBase.Data.Progress.Upgrades;
@@ -23,6 +24,8 @@ namespace CodeBase.Projectiles.Movement
         private float _launchCounter = 0f;
         private float _baseSpeed;
         private UpgradeItemData _speedItemData;
+        private HeroWeaponTypeId? _speedItemWeapon;
+        private List<UpgradeItemData> _speedItemSource;
         private float _speedRatio = BaseRatio;
         private HeroWeaponTypeId? _weaponTypeId;
         private ProgressData _progressData;
@@ -50,7 +53,7 @@ namespace CodeBase.Projectiles.Movement
         public void Construct(ProjectileTypeId projectileTypeId)
         {
             _progressData = AllServices.Container.Single<IPlayerProgressService>().ProgressData;
-            _staticDataService = AllServices.Container.Single<IStaticDataService>();
+            _staticDataService ??= AllServices.Container.Single<IStaticDataService>();
             ProjectileStaticData projectileStaticData = _staticDataService.ForProjectile(projectileTypeId);
             Speed = projectileStaticData.Speed;
             _baseSpeed = projectileStaticData.Speed;
@@ -69,11 +72,21 @@ namespace CodeBase.Projectiles.Movement
 
         private void SetSpeed()
         {
-            if (_speedItemData != null)
-                _speedItemData.LevelChanged -= ChangeSpeed;
+            List<UpgradeItemData> upgrades = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas;
 
-            _speedItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
-                x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Speed);
+            // Construct runs on every shot: search the upgrades only when the weapon or the progress
+            // data changed since the last search.
+            if (_speedItemData == null || _speedItemWeapon != _weaponTypeId || !ReferenceEquals(_speedItemSource, upgrades))
+            {
+                if (_speedItemData != null)
+                    _speedItemData.LevelChanged -= ChangeSpeed;
+
+                _speedItemData = upgrades.First(x =>
+                    x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Speed);
+                _speedItemWeapon = _weaponTypeId;
+                _speedItemSource = upgrades;
+            }
+
             _speedItemData.LevelChanged -= ChangeSpeed;
             _speedItemData.LevelChanged += ChangeSpeed;
             ChangeSpeed();
@@ -81,9 +94,6 @@ namespace CodeBase.Projectiles.Movement
 
         private void ChangeSpeed()
         {
-            _speedItemData = _progressData.WeaponsData.UpgradesData.UpgradeItemDatas.First(x =>
-                x.WeaponTypeId == _weaponTypeId && x.UpgradeTypeId == UpgradeTypeId.Speed);
-
             if (_speedItemData.LevelTypeId == LevelTypeId.None)
                 _speedRatio = BaseRatio;
             else

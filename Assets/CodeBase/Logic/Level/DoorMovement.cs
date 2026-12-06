@@ -1,4 +1,5 @@
-﻿using CodeBase.Hero;
+﻿using System.Collections;
+using CodeBase.Hero;
 using CodeBase.Services;
 using CodeBase.Services.Audio;
 using UnityEngine;
@@ -41,16 +42,16 @@ namespace CodeBase.Logic.Level
         {
             _trigger.Passed += Close;
             _areaTriggersChecker.Cleared += Open;
+            StartMoving();
         }
 
         private void OnDisable()
         {
             _trigger.Passed -= Close;
             _areaTriggersChecker.Cleared -= Open;
+            // Coroutines stop with the component.
+            _movementCoroutine = null;
         }
-
-        private void Update() =>
-            MoveDoor();
 
         private void OnTriggerEnter(Collider other)
         {
@@ -62,28 +63,46 @@ namespace CodeBase.Logic.Level
         {
             if (other.TryGetComponent(out HeroHealth heroHealth) && _close == false)
             {
-                _targetY = _maxY;
+                SetTarget(_maxY);
                 _audioService.LaunchDoorSound(DoorSoundId.DoorClosing, transform, _audioSource);
             }
         }
 
         private void Close()
         {
-            _targetY = _maxY;
+            SetTarget(_maxY);
             _close = true;
         }
 
-        private void MoveDoor()
+        private void SetTarget(float targetY)
         {
-            if (_doorTransform.position.y != _targetY)
+            _targetY = targetY;
+            StartMoving();
+        }
+
+        // The door only runs code while it is moving, instead of an Update every frame for the whole level.
+        private void StartMoving()
+        {
+            if (_movementCoroutine == null && isActiveAndEnabled && _doorTransform.position.y != _targetY)
+                _movementCoroutine = StartCoroutine(CoroutineMoveDoor());
+        }
+
+        private IEnumerator CoroutineMoveDoor()
+        {
+            while (_doorTransform.position.y != _targetY)
+            {
                 _doorTransform.position = Vector3.MoveTowards(_doorTransform.position,
                     new Vector3(_doorTransform.position.x, _targetY, _doorTransform.position.z),
                     _speed * Time.deltaTime);
+                yield return null;
+            }
+
+            _movementCoroutine = null;
         }
 
         private void Open()
         {
-            _targetY = _minY;
+            SetTarget(_minY);
             _audioService.LaunchDoorSound(DoorSoundId.DoorOpening, transform, _audioSource);
         }
     }

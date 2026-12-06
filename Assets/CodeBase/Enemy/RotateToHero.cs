@@ -1,9 +1,10 @@
 using CodeBase.Logic;
+using CodeBase.Logic.Updates;
 using UnityEngine;
 
 namespace CodeBase.Enemy
 {
-    public class RotateToHero : MonoBehaviour, IOnOffable
+    public class RotateToHero : MonoBehaviour, IOnOffable, ITickable
     {
         [SerializeField] private float _speed;
 
@@ -12,10 +13,16 @@ namespace CodeBase.Enemy
         private Quaternion _targetRotation;
         private bool _run;
 
-        private void Update()
+        private void OnEnable() =>
+            UpdateManager.Register(this);
+
+        private void OnDisable() =>
+            UpdateManager.Unregister(this);
+
+        public void Tick(float deltaTime)
         {
             if (_heroTransform && _run)
-                RotateTowardsHero();
+                RotateTowardsHero(deltaTime);
         }
 
         public void Construct(Transform heroTransform)
@@ -24,7 +31,7 @@ namespace CodeBase.Enemy
             On();
         }
 
-        private void RotateTowardsHero()
+        private void RotateTowardsHero(float deltaTime)
         {
             UpdatePositionToLookAt();
 
@@ -32,9 +39,10 @@ namespace CodeBase.Enemy
             if (_directionToLook.sqrMagnitude < Mathf.Epsilon)
                 return;
 
-            _targetRotation = TargetRotation(_directionToLook);
-            transform.rotation = SmoothedRotation(transform.rotation, _targetRotation);
-            transform.eulerAngles = new Vector3(0f, transform.eulerAngles.y, 0f);
+            _targetRotation = Quaternion.LookRotation(_directionToLook, Vector3.up);
+            Quaternion rotation = Quaternion.Lerp(transform.rotation, _targetRotation, _speed * deltaTime);
+            // Keep only the yaw, in a single transform write.
+            transform.rotation = Quaternion.Euler(0f, rotation.eulerAngles.y, 0f);
         }
 
         private void UpdatePositionToLookAt()
@@ -42,15 +50,6 @@ namespace CodeBase.Enemy
             Vector3 positionDelta = _heroTransform.position - transform.position;
             _directionToLook = new Vector3(positionDelta.x, 0f, positionDelta.z).normalized;
         }
-
-        private Quaternion TargetRotation(Vector3 position) =>
-            Quaternion.LookRotation(position, Vector3.up);
-
-        private Quaternion SmoothedRotation(Quaternion rotation, Quaternion targetRotation) =>
-            Quaternion.Lerp(rotation, targetRotation, SpeedFactor());
-
-        private float SpeedFactor() =>
-            _speed * Time.deltaTime;
 
         public void On() =>
             _run = true;

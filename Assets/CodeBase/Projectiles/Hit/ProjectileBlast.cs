@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using CodeBase.Data.Progress;
 using CodeBase.Data.Progress.Upgrades;
@@ -33,6 +34,9 @@ namespace CodeBase.Projectiles.Hit
         private float _sphereRadius;
         private ParticleSystem _particleSystem;
         private GameObject _blastVfx;
+        private GameObject _blastVfxPrefab;
+        private HeroWeaponTypeId? _blastItemWeapon;
+        private List<UpgradeItemData> _blastItemSource;
         private float _damage;
         private CapsuleCollider _hitCollider;
         private HeroWeaponTypeId? _heroWeaponTypeId;
@@ -106,14 +110,15 @@ namespace CodeBase.Projectiles.Hit
         public void Construct(GameObject prefab, float radius, float damage, HeroWeaponTypeId? heroWeaponTypeId = null)
         {
             _heroWeaponTypeId = heroWeaponTypeId;
-            _staticDataService = AllServices.Container.Single<IStaticDataService>();
-            _audioService = AllServices.Container.Single<IAudioService>();
+            _staticDataService ??= AllServices.Container.Single<IStaticDataService>();
+            _audioService ??= AllServices.Container.Single<IAudioService>();
 
             _prefab = prefab;
             _baseBlastRadius = radius;
             _sphereRadius = radius;
             _damage = damage;
-            _waitForSecondsBlast = new WaitForSeconds(BlastDuration);
+            _waitForSecondsBlast ??= new WaitForSeconds(BlastDuration);
+            EnsureBlastVfx();
 
             if (_heroWeaponTypeId != null)
             {
@@ -143,12 +148,20 @@ namespace CodeBase.Projectiles.Hit
 
         private void SetBlastSize()
         {
-            // Pooled projectiles are constructed many times: drop the old subscription first.
-            if (_blastItemData != null)
-                _blastItemData.LevelChanged -= ChangeBlastSize;
+            List<UpgradeItemData> upgrades = _progressData?.WeaponsData?.UpgradesData?.UpgradeItemDatas;
 
-            _blastItemData = _progressData?.WeaponsData?.UpgradesData?.UpgradeItemDatas?.FirstOrDefault(x =>
-                x.WeaponTypeId == _heroWeaponTypeId && x.UpgradeTypeId == UpgradeTypeId.BlastSize);
+            // Pooled projectiles are constructed on every shot: search the upgrades only when the weapon
+            // or the progress data changed, and drop the old subscription first.
+            if (_blastItemData == null || _blastItemWeapon != _heroWeaponTypeId || !ReferenceEquals(_blastItemSource, upgrades))
+            {
+                if (_blastItemData != null)
+                    _blastItemData.LevelChanged -= ChangeBlastSize;
+
+                _blastItemData = upgrades?.FirstOrDefault(x =>
+                    x.WeaponTypeId == _heroWeaponTypeId && x.UpgradeTypeId == UpgradeTypeId.BlastSize);
+                _blastItemWeapon = _heroWeaponTypeId;
+                _blastItemSource = upgrades;
+            }
 
             if (_blastItemData != null)
             {
@@ -176,35 +189,43 @@ namespace CodeBase.Projectiles.Hit
             _sphereRadius = radius > 0f ? radius : _baseBlastRadius;
         }
 
-        private void ShowBlast(Vector3 point, Vector3 normal)
+        // The blast effect is created when the projectile is set up, while reloading, instead of at the
+        // moment of the hit. It is a root object kept across level loads; before, it belonged to the
+        // scene, was destroyed with it and created again on the next level's first hit.
+        private void EnsureBlastVfx()
         {
-            if (_particleSystem == null)
-            {
-                _blastVfx = Instantiate(_prefab, point + normal, Quaternion.identity, null);
-                _particleSystem = _blastVfx.GetComponent<ParticleSystem>();
-            }
-            else
-            {
-                _blastVfx.transform.position = transform.position;
-            }
+            if (_prefab == null || (_blastVfx != null && _blastVfxPrefab == _prefab))
+                return;
 
-            _blastVfx.transform.LookAt(point + normal);
-            _particleSystem.Play(true);
+            if (_blastVfx != null)
+                Destroy(_blastVfx);
+
+            _blastVfx = Instantiate(_prefab, transform.position, Quaternion.identity);
+            DontDestroyOnLoad(_blastVfx);
+            _blastVfxPrefab = _prefab;
+            _particleSystem = _blastVfx.GetComponent<ParticleSystem>();
+
+            if (_particleSystem != null)
+                _particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         private void ShowBlast()
         {
-            if (_particleSystem == null)
-            {
-                _blastVfx = Instantiate(_prefab, transform.position, Quaternion.identity, null);
-                _particleSystem = _blastVfx.GetComponent<ParticleSystem>();
-            }
-            else
-            {
-                _blastVfx.transform.position = transform.position;
-            }
+            EnsureBlastVfx();
 
-            _particleSystem.Play(true);
+            if (_blastVfx == null)
+                return;
+
+            _blastVfx.transform.position = transform.position;
+
+            if (_particleSystem != null)
+                _particleSystem.Play(true);
+        }
+
+        private void OnDestroy()
+        {
+            if (_blastVfx != null)
+                Destroy(_blastVfx);
         }
 
         private void HideBlast()

@@ -147,7 +147,7 @@ namespace CodeBase.Services.Pool
             go.transform.SetParent(RootOf(pool), false);
 
             if (EnableDebugLog)
-                Debug.Log($"[Pool Return] {name} -> Active: {activeList.Count}, Passive: {passiveList.Count}");
+                GameLog.Info($"[Pool Return] {name} -> Active: {activeList.Count}, Passive: {passiveList.Count}");
         }
 
         private async UniTask<GameObject> GetGameObject(Pools pool, string name)

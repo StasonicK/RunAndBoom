@@ -171,7 +171,7 @@ namespace CodeBase.Infrastructure.States
                 // {
                 //     if (spawnerData.AreaTypeId == area.AreaTypeId)
                 //     {
-                // Debug.Log($"Area {area.AreaTypeId.ToString()}");
+                // GameLog.Info($"Area {area.AreaTypeId.ToString()}");
                 await _enemyFactory.CreateSpawner(spawnerData.Position.AsUnityVector(), spawnerData.EnemyTypeId
                     // , area
                 );

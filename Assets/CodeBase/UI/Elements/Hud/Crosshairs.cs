@@ -15,6 +15,7 @@ namespace CodeBase.UI.Elements.Hud
         private HeroWeaponSelection _heroWeaponSelection;
         private HeroWeaponTypeId _heroWeaponTypeId;
         private HeroReloading _heroReloading;
+        private bool _hidden;
 
         public void Construct(HeroReloading heroShooting, HeroWeaponSelection heroWeaponSelection)
         {
@@ -32,8 +33,13 @@ namespace CodeBase.UI.Elements.Hud
             Show();
         }
 
+        // Reloading reports its progress every frame: hide the crosshairs once, not on every report.
         private void Hide(float f)
         {
+            if (_hidden)
+                return;
+
+            _hidden = true;
             _grenadeLauncher.SetActive(false);
             _rpg.SetActive(false);
             _rocketLauncher.SetActive(false);
@@ -42,6 +48,8 @@ namespace CodeBase.UI.Elements.Hud
 
         private void Show()
         {
+            _hidden = false;
+
             switch (_heroWeaponTypeId)
             {
                 case HeroWeaponTypeId.GrenadeLauncher:

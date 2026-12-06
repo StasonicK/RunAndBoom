@@ -75,13 +75,13 @@ namespace CodeBase.UI.Windows.Results
 
         public void ShowData()
         {
-            Debug.Log($"ShowData LevelStats.StarsCount {LevelStats.StarsCount}");
+            GameLog.Info($"ShowData LevelStats.StarsCount {LevelStats.StarsCount}");
             _starsPanel.ShowStars(LevelStats.StarsCount);
             _playTimeCount.text = $"{LevelStats.PlayTimeData.PlayTime.ToInt()}";
             // _killed.text = $"{LevelStats.KillsData.KilledEnemies}";
             // _totalEnemies.text = $"{LevelStats.KillsData.TotalEnemies}";
             _restartsCount.text = $"{LevelStats.RestartsData.Count}";
-            Debug.Log($"ShowData {LevelStats.SceneId} {LevelStats.Score}");
+            GameLog.Info($"ShowData {LevelStats.SceneId} {LevelStats.Score}");
             _score.text = $"{LevelStats.Score}";
             SendResultToLeaderBoard();
         }

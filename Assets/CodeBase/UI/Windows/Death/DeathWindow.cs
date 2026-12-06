@@ -97,7 +97,7 @@ namespace CodeBase.UI.Windows.Death
 
         private void ShowError(string message)
         {
-            Debug.Log($"OnErrorFullScreen: {message}");
+            GameLog.Info($"OnErrorFullScreen: {message}");
             _restartButton.enabled = true;
             SoundInstance.StartRandomMusic();
         }

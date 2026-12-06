@@ -22,7 +22,6 @@ Shader "PicoTanks/UI/UIOutlineSimple"
         _SoftenEdgeWidth("SoftenEdgeWidth", Range( 0 , 1)) = 0
         _Speed("Speed", Vector) = (0,0,0,0)
         _Tiling("Tiling", Vector) = (0,0,0,0)
-        _CurrentTime("CurrentTime", Float) = 1
 
     }
 

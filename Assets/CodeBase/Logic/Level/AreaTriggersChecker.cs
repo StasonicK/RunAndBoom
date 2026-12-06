@@ -11,8 +11,6 @@ namespace CodeBase.Logic.Level
 
         private const float OffEnemyCheckersTime = 0.2f;
 
-        private bool _checking;
-        private bool _offChechers;
         private bool _open;
         private bool _tempOpen;
         private WaitForSeconds _offEnemyCheckersDelay;
@@ -32,22 +30,8 @@ namespace CodeBase.Logic.Level
             }
         }
 
-        private void Update()
-        {
-            if (_checking && _offChechers)
-            {
-                bool cleared = _open;
-                OffEnemyCheckers();
-
-                if (cleared)
-                    Cleared?.Invoke();
-            }
-        }
-
         public void CheckTriggersForEnemies()
         {
-            _offChechers = false;
-            _checking = true;
             // The area counts as cleared unless a checker finds a living enemy during this check.
             _open = true;
 
@@ -67,7 +51,26 @@ namespace CodeBase.Logic.Level
         private IEnumerator CoroutineOffEnemyCheckers()
         {
             yield return _offEnemyCheckersDelay;
-            _offChechers = true;
+            _offEnemyCheckersCoroutine = null;
+            FinishCheck();
+        }
+
+        // Decides the check once, when it ends, instead of polling for that moment every frame.
+        private void FinishCheck()
+        {
+            // A checker that still has a living enemy keeps the area closed, even if it was opened
+            // meanwhile (each checker's Update used to repeat this every 0.2 s).
+            foreach (EnemyChecker enemyChecker in _enemyCheckers)
+            {
+                if (enemyChecker.HasEnemies)
+                    _open = false;
+            }
+
+            bool cleared = _open;
+            OffEnemyCheckers();
+
+            if (cleared)
+                Cleared?.Invoke();
         }
 
         public void NotOpen() =>
@@ -78,9 +81,6 @@ namespace CodeBase.Logic.Level
 
         private void OffEnemyCheckers()
         {
-            _offChechers = false;
-            _checking = false;
-
             foreach (EnemyChecker enemyChecker in _enemyCheckers)
                 enemyChecker.gameObject.SetActive(false);
         }

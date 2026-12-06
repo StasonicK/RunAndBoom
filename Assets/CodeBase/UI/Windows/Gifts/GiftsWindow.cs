@@ -98,7 +98,7 @@ namespace CodeBase.UI.Windows.Gifts
         private void ShowError(string message)
         {
             SoundInstance.StartRandomMusic();
-            Debug.Log($"OnErrorFullScreenAd: {message}");
+            GameLog.Info($"OnErrorFullScreenAd: {message}");
             _adsService.OnShowVideoAdError -= ShowError;
         }
 

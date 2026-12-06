@@ -82,7 +82,7 @@ namespace CodeBase.UI.Windows.GameFinished
         private void AddGameResult()
         {
             int allLevelsScore = ProgressData.AllStats.GetAllLevelsStats();
-            Debug.Log($"AddGameResult {allLevelsScore}");
+            GameLog.Info($"AddGameResult {allLevelsScore}");
             UnsubscribeSetValue();
             _leaderBoardService.OnSetValueError += ShowSetValueError;
             _leaderBoardService.OnSetValueSuccess += SuccessSetValue;

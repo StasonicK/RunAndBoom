@@ -10,33 +10,51 @@ namespace CodeBase.Projectiles.Hit
         [SerializeField] private LayerMask _objectLayerMask;
 
         private const string DestructableTag = "Destructable";
+        private const int MaxColliders = 32;
 
-        private int _objectsHitsCount = 16;
-        private float _sphereDistance = 0f;
-        private List<EnemyHealth> _enemies = new List<EnemyHealth>();
+        // Shared by all blasts: they run one at a time on the main thread.
+        private static readonly Collider[] Colliders = new Collider[MaxColliders];
+        private static readonly HashSet<object> Hit = new HashSet<object>();
 
         public void HitAllAround(float sphereRadius, float damage)
         {
-            _enemies.Clear();
-            RaycastHit[] objectsHits = new RaycastHit[_objectsHitsCount];
-            int objectsHitsCount = GetObjectsHits(objectsHits, sphereRadius);
+            Vector3 center = transform.position;
+            PhysicsDebug.DrawDebug(center, sphereRadius, 10f);
 
-            for (int i = 0; i < objectsHitsCount; i++)
+            // An overlap query is what a zero-length sphere cast was used for, without allocating a new
+            // hit array on every blast.
+            int count = Physics.OverlapSphereNonAlloc(center, sphereRadius, Colliders, _objectLayerMask,
+                QueryTriggerInteraction.Ignore);
+
+            Hit.Clear();
+
+            for (int i = 0; i < count; i++)
             {
-                string objectTag = objectsHits[i].transform.gameObject.tag;
+                Collider collider = Colliders[i];
+                Colliders[i] = null;
 
-                if (objectTag == DestructableTag)
-                    objectsHits[i].transform.gameObject.GetComponent<IDeath>()?.Die();
+                // Same object a sphere cast hit reported: the rigidbody's, if the collider has one.
+                Rigidbody body = collider.attachedRigidbody;
+                GameObject target = body != null ? body.gameObject : collider.gameObject;
+
+                if (target.CompareTag(DestructableTag))
+                {
+                    IDeath death = target.GetComponent<IDeath>();
+
+                    if (death != null && Hit.Add(death))
+                        death.Die();
+                }
                 else
-                    objectsHits[i].transform.gameObject.GetComponent<IHealth>()?.TakeDamage(damage);
-            }
-        }
+                {
+                    IHealth health = target.GetComponent<IHealth>();
 
-        private int GetObjectsHits(RaycastHit[] hits, float sphereRadius)
-        {
-            PhysicsDebug.DrawDebug(transform.position, sphereRadius, 10f);
-            return Physics.SphereCastNonAlloc(transform.position, sphereRadius, transform.forward, hits,
-                _sphereDistance, _objectLayerMask, QueryTriggerInteraction.Ignore);
+                    // An enemy with several colliders used to take the blast damage once per collider.
+                    if (health != null && Hit.Add(health))
+                        health.TakeDamage(damage);
+                }
+            }
+
+            Hit.Clear();
         }
     }
 }

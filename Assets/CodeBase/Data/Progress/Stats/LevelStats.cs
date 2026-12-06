@@ -38,7 +38,7 @@ namespace CodeBase.Data.Progress.Stats
             // CalculateKills();
             CalculateRestarts();
             CalculateStars();
-            Debug.Log($"Score {Score}");
+            GameLog.Info($"Score {Score}");
         }
 
         private void CalculatePlayTime()

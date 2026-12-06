@@ -1,4 +1,5 @@
 using CodeBase.Logic;
+using CodeBase.Logic.Updates;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -6,19 +7,25 @@ namespace CodeBase.Enemy
 {
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(EnemyAnimator))]
-    public class AnimateAlongAgent : MonoBehaviour, IOnOffable
+    public class AnimateAlongAgent : MonoBehaviour, IOnOffable, ITickable
     {
         [SerializeField] private NavMeshAgent _agent;
         [SerializeField] private EnemyAnimator _animator;
 
-        private const float MinimalVelocity = 0.1f;
+        private const float MinimalVelocitySqr = 0.1f * 0.1f;
 
         private bool _run;
 
         private void Awake() =>
             On();
 
-        private void Update()
+        private void OnEnable() =>
+            UpdateManager.Register(this);
+
+        private void OnDisable() =>
+            UpdateManager.Unregister(this);
+
+        public void Tick(float deltaTime)
         {
             if (ShouldMove() && _run)
                 _animator.Move();
@@ -28,10 +35,10 @@ namespace CodeBase.Enemy
 
         private bool ShouldMove()
         {
-            if (_agent != null)
-                return _agent.velocity.magnitude > MinimalVelocity && _agent.remainingDistance > _agent.radius;
-            else
+            if (_agent == null || !_agent.enabled)
                 return false;
+
+            return _agent.velocity.sqrMagnitude > MinimalVelocitySqr && _agent.remainingDistance > _agent.radius;
         }
 
         public void On() =>

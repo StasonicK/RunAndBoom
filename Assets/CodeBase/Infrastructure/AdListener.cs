@@ -28,7 +28,7 @@ namespace CodeBase.Infrastructure
 
         private void InitializeAdsService()
         {
-            Debug.Log("InitializeAdsService");
+            GameLog.Info("InitializeAdsService");
 
             if (_adsService.IsInitialized())
             {
@@ -45,7 +45,7 @@ namespace CodeBase.Infrastructure
 
         private void SubscribeAdsEvents()
         {
-            Debug.Log($"SubscribeAdsEvents");
+            GameLog.Info($"SubscribeAdsEvents");
             _adsService.OnInitializeSuccess -= SubscribeAdsEvents;
             _adsService.OnOfflineInterstitialAd -= OnOfflineAd;
             _adsService.OnClosedInterstitialAd -= AdClosed;
@@ -57,21 +57,21 @@ namespace CodeBase.Infrastructure
 
         private void OnOfflineAd()
         {
-            Debug.Log($"InterstitialAd OnOfflineAd");
+            GameLog.Info($"InterstitialAd OnOfflineAd");
             ResumeGame();
             _progressService.ProgressData.WorldData.ShowAdOnLevelStart = false;
         }
 
         private void AdClosed(bool isShowed)
         {
-            Debug.Log($"InterstitialAd AdClosed {isShowed}");
+            GameLog.Info($"InterstitialAd AdClosed {isShowed}");
             ResumeGame();
             _progressService.ProgressData.WorldData.ShowAdOnLevelStart = false;
         }
 
         private void ShowError(string error)
         {
-            Debug.Log($"InterstitialAd ShowError {error}");
+            GameLog.Info($"InterstitialAd ShowError {error}");
             ResumeGame();
             _progressService.ProgressData.WorldData.ShowAdOnLevelStart = false;
         }

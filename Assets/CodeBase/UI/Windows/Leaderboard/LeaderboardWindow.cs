@@ -140,24 +140,24 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
         private void ShowGetEntriesError(string error)
         {
-            Debug.Log($"ShowGetEntriesError {error}");
+            GameLog.Info($"ShowGetEntriesError {error}");
             _leaderBoardService.OnGetEntriesError -= ShowGetEntriesError;
         }
 
         private void ShowGetEntryError(string error)
         {
-            Debug.Log($"ShowGetEntryError {error}");
+            GameLog.Info($"ShowGetEntryError {error}");
             _leaderBoardService.OnGetEntryError -= ShowGetEntryError;
         }
 
         private void GetLeaderBoardData()
         {
-            // Debug.Log("RequestLeaderBoardData");
+            // GameLog.Info("RequestLeaderBoardData");
             UnsubscribeLeaderBoardData();
             _leaderBoardService.OnSuccessGetEntries += FillLeaderBoard;
             _leaderBoardService.OnSuccessGetEntry += FillPlayerInfo;
             SceneId scene = ProgressData.AllStats.CurrentLevelStats.SceneId;
-            // Debug.Log($"Scene {scene}");
+            // GameLog.Info($"Scene {scene}");
             _leaderBoardService.OnGetEntriesError += ShowGetEntriesError;
             _leaderBoardService.OnGetEntryError += ShowGetEntryError;
 
@@ -176,9 +176,9 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
         private void FillLeaderBoard(LeaderboardGetEntriesResponse leaderboardGetEntriesResponse)
         {
-            // Debug.Log("FillLeaderBoard");
+            // GameLog.Info("FillLeaderBoard");
             LeaderboardEntryResponse[] leaderboardEntryResponses = leaderboardGetEntriesResponse.entries;
-            // Debug.Log($"leaderboardEntryResponses {leaderboardEntryResponses.Length}");
+            // GameLog.Info($"leaderboardEntryResponses {leaderboardEntryResponses.Length}");
             LeaderboardEntryResponse response;
             PlayerItem playerItem;
 
@@ -197,10 +197,10 @@ namespace CodeBase.UI.Windows.LeaderBoard
                 playerItem.Name.text = response.player.publicName;
                 playerItem.Score.text = response.score.ToString();
                 playerItem.gameObject.SetActive(true);
-                // Debug.Log($"i {i}");
-                // Debug.Log($"publicName {response.player.publicName}");
-                // Debug.Log($"score {response.score}");
-                // Debug.Log($"rank {response.rank}");
+                // GameLog.Info($"i {i}");
+                // GameLog.Info($"publicName {response.player.publicName}");
+                // GameLog.Info($"score {response.score}");
+                // GameLog.Info($"rank {response.rank}");
             }
 
             if (_leaderBoardService != null)
@@ -209,7 +209,7 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
         private void FillPlayerInfo(LeaderboardEntryResponse response)
         {
-            // Debug.Log("FillPlayerInfo");
+            // GameLog.Info("FillPlayerInfo");
             if (!Application.isEditor)
                 StartCoroutine(LoadAvatar(response.player.scopePermissions.avatar, _iconImage));
 
@@ -222,21 +222,21 @@ namespace CodeBase.UI.Windows.LeaderBoard
 
             if (!string.IsNullOrEmpty(response.player.publicName))
                 _playerDataContainer.SetActive(true);
-            // Debug.Log($"publicName {response.player.publicName}");
-            // Debug.Log($"score {response.score}");
-            // Debug.Log($"rank {response.rank}");
+            // GameLog.Info($"publicName {response.player.publicName}");
+            // GameLog.Info($"score {response.score}");
+            // GameLog.Info($"rank {response.rank}");
         }
 
         private IEnumerator LoadAvatar(string avatarUrl, RawImage image)
         {
-            // Debug.Log("LoadAvatar");
+            // GameLog.Info("LoadAvatar");
             image.gameObject.SetActive(false);
             UnityWebRequest request = UnityWebRequestTexture.GetTexture(avatarUrl);
             yield return request.SendWebRequest();
 
             if (request.result is UnityWebRequest.Result.ConnectionError or UnityWebRequest.Result.ProtocolError)
             {
-                Debug.Log($"LoadAvatar {request.error}");
+                GameLog.Info($"LoadAvatar {request.error}");
             }
             else
             {

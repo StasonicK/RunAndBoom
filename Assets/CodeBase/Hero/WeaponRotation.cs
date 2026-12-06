@@ -16,6 +16,8 @@ namespace CodeBase.Hero
         private float _centralPosition = 0.5f;
         private float _rotateDuration = 0.5f;
         private float _maxDistance = 25f;
+        // Reused for every raycast: a new array each physics step defeated RaycastNonAlloc.
+        private readonly RaycastHit[] _hits = new RaycastHit[1];
 
         public Action<Vector3> GotTarget;
 
@@ -32,7 +34,10 @@ namespace CodeBase.Hero
             _weaponStaticData = weaponStaticData;
         }
 
-        private void FixedUpdate()
+        // LateUpdate, after HeroRotating has turned the camera in Update: the weapon now aims where the
+        // crosshair is this frame instead of lagging a physics step behind, and runs once per frame
+        // instead of several times when the frame rate drops.
+        private void LateUpdate()
         {
             if (_currentWeapon != null)
             {
@@ -45,7 +50,6 @@ namespace CodeBase.Hero
         private void WeaponLookAt(Vector3 targetPosition)
         {
             _currentWeapon.transform.LookAt(targetPosition);
-            Debug.DrawLine(transform.position, targetPosition, Color.red);
 
             if (_weaponStaticData.WeaponTypeId == HeroWeaponTypeId.Mortar)
                 GotTarget?.Invoke(targetPosition);
@@ -53,9 +57,8 @@ namespace CodeBase.Hero
 
         private Vector3 MaxDistancePosition(Ray ray)
         {
-            RaycastHit[] results = new RaycastHit[1];
-            int count = Physics.RaycastNonAlloc(ray, results, _maxDistance, _collidableLayers);
-            return count > 0 ? results[0].point : ray.GetPoint(_maxDistance);
+            int count = Physics.RaycastNonAlloc(ray, _hits, _maxDistance, _collidableLayers);
+            return count > 0 ? _hits[0].point : ray.GetPoint(_maxDistance);
         }
     }
 }

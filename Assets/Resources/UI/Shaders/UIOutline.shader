@@ -24,7 +24,6 @@ Shader "PicoTanks/UI/UIOutline"
 		_SpeedB("SpeedB", Vector) = (0,0,0,0)
 		_TilingA("TilingA", Vector) = (0,0,0,0)
 		_TilingB("TilingB", Vector) = (0,0,0,0)
-        _CurrentTime("CurrentTime", Float) = 1
 
 	}
 

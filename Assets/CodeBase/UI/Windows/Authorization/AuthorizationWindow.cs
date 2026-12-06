@@ -61,13 +61,13 @@ namespace CodeBase.UI.Windows.Authorization
 
         private void ShowAuthorizeError(string error)
         {
-            Debug.Log($"ServiceAuthorization ShowAuthorizeError {error}");
+            GameLog.Info($"ServiceAuthorization ShowAuthorizeError {error}");
             _authorization.OnAuthorizeErrorCallback -= ShowAuthorizeError;
         }
 
         private void ShowRequestError(string error)
         {
-            Debug.Log($"ServiceAuthorization ShowRequestError {error}");
+            GameLog.Info($"ServiceAuthorization ShowRequestError {error}");
             _authorization.OnRequestErrorCallback -= ShowRequestError;
         }
 

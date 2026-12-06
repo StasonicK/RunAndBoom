@@ -1,9 +1,10 @@
-﻿using UnityEngine;
+﻿using CodeBase.Logic.Updates;
+using UnityEngine;
 
 namespace CodeBase.Enemy.Attacks
 {
     [RequireComponent(typeof(EnemyAnimator))]
-    public abstract class Attack : MonoBehaviour
+    public abstract class Attack : MonoBehaviour, ITickable
     {
         [SerializeField] private EnemyAnimator _animator;
 
@@ -14,9 +15,15 @@ namespace CodeBase.Enemy.Attacks
         private bool _isAttacking;
         // private bool _attackIsActive;
 
-        private void Update()
+        private void OnEnable() =>
+            UpdateManager.Register(this);
+
+        private void OnDisable() =>
+            UpdateManager.Unregister(this);
+
+        public void Tick(float deltaTime)
         {
-            UpdateCooldown();
+            UpdateCooldown(deltaTime);
 
             if (CanAttack())
                 StartAttack();
@@ -28,10 +35,10 @@ namespace CodeBase.Enemy.Attacks
             _attackCooldown = attackCooldown;
         }
 
-        private void UpdateCooldown()
+        private void UpdateCooldown(float deltaTime)
         {
             if (!CooldownUp())
-                _currentAttackCooldown -= Time.deltaTime;
+                _currentAttackCooldown -= deltaTime;
         }
 
         private void StartAttack()

@@ -187,7 +187,7 @@ namespace CodeBase.UI.Windows.Common
 
         protected void ShowSetValueError(string error)
         {
-            Debug.Log($"ShowSetValueError {error}");
+            GameLog.Info($"ShowSetValueError {error}");
             UnsubscribeSetValue();
         }
 
@@ -196,7 +196,7 @@ namespace CodeBase.UI.Windows.Common
             // CurrentLevel is only set by ResultsWindow.AddData; the other windows left it at Initial,
             // which posted a single level's score to the whole-game leaderboard.
             SceneId level = CurrentLevel != SceneId.Initial ? CurrentLevel : LevelStats.SceneId;
-            Debug.Log($"AddLevelResult {level} {LevelStats.Score}");
+            GameLog.Info($"AddLevelResult {level} {LevelStats.Score}");
             UnsubscribeSetValue();
             _leaderBoardService.OnSetValueError += ShowSetValueError;
             SubscribeSetValueSuccess();

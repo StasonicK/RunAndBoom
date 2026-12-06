@@ -107,7 +107,7 @@ namespace CodeBase.Weapons
 
         protected async UniTask<GameObject> SetNewProjectile(Transform respawn)
         {
-            // Debug.Log("SetNewProjectile");
+            // GameLog.Info("SetNewProjectile");
             GameObject projectile = await GetProjectile();
 
             if (projectile == null)
@@ -122,7 +122,7 @@ namespace CodeBase.Weapons
             projectile.transform.SetParent(respawn);
             projectile.transform.localPosition = Vector3.zero;
             projectile.transform.rotation = respawn.rotation;
-            // Debug.Log($"SetNewProjectile {projectile}");
+            // GameLog.Info($"SetNewProjectile {projectile}");
             return projectile;
         }
 

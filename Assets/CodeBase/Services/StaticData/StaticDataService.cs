@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using CodeBase.Data.Progress;
 using CodeBase.Services.Pool;
@@ -16,6 +17,7 @@ using CodeBase.StaticData.Projectiles;
 using CodeBase.StaticData.ShotVfxs;
 using CodeBase.StaticData.Weapons;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace CodeBase.Services.StaticData
 {
@@ -69,177 +71,90 @@ namespace CodeBase.Services.StaticData
 
         public void Load()
         {
-            _enemies = Resources
-                .LoadAll<EnemyStaticData>(EnemiesPath)
-                .ToDictionary(x => x.EnemyTypeId, x => x);
-
-            _enemyWeapons = Resources
-                .LoadAll<EnemyWeaponStaticData>(EnemyWeaponsPath)
-                .ToDictionary(x => x.WeaponTypeId, x => x);
-
-            _heroWeapons = Resources
-                .LoadAll<HeroWeaponStaticData>(HeroWeaponsPath)
-                .ToDictionary(x => x.WeaponTypeId, x => x);
-
-            _levels = Resources
-                .LoadAll<LevelStaticData>(LevelsPath)
-                .ToDictionary(x => x.Level, x => x);
-
-            _projectiles = Resources
-                .LoadAll<ProjectileStaticData>(ProjectilesPath)
-                .ToDictionary(x => x.ProjectileTypeId, x => x);
-
-            _trails = Resources
-                .LoadAll<TrailStaticData>(TrailsPath)
-                .ToDictionary(x => x.TrailTypeId, x => x);
-
-            _shotVfxs = Resources
-                .LoadAll<ShotVfxStaticData>(ShotVfxsPath)
-                .ToDictionary(x => x.TypeId, x => x);
-
-            _blasts = Resources
-                .LoadAll<BlastStaticData>(BlastsPath)
-                .ToDictionary(x => x.TypeId, x => x);
-
-            _inventoryUpgradeLevels = Resources
-                .LoadAll<InventoryUpgradeLevelStaticData>(InventoryUpgradeLevelsPath)
-                .ToDictionary(x => x.LevelTypeId, x => x);
-
-            _inventoryUpgrades = Resources
-                .LoadAll<InventoryUpgradeStaticData>(InventoryUpgradesPath)
-                .ToDictionary(x => x.UpgradeTypeId, x => x);
-
-            _perks = Resources
-                .LoadAll<PerkStaticData>(PerksPath)
-                .ToDictionary(x => new PerkItem(x.PerkTypeId, x.ILevelTypeId), x => x);
-
-            _shopAmmunition = Resources
-                .LoadAll<ShopAmmoStaticData>(ShopAmmoPath)
-                .ToDictionary(x => new AmmoItem(x.WeaponTypeId, x.AmmoCountType), x => x);
-
-            _shopItems = Resources
-                .LoadAll<ShopItemStaticData>(ShopItemsPath)
-                .ToDictionary(x => x.TypeId, x => x);
-
-            _shopUpgradableWeapons = Resources
-                .LoadAll<UpgradableWeaponStaticData>(ShopUpgradesUpgradableWeaponsPath)
-                .ToDictionary(x => x.WeaponTypeId, x => x);
-
-            _shopUpgradeLevels = Resources
-                .LoadAll<ShopUpgradeLevelStaticData>(ShopUpgradesUpgradeLevelsPath)
-                .ToDictionary(x => x.LevelTypeId, x => x);
-
-            _shopUpgradeLevelsInfo = Resources
-                .LoadAll<UpgradeLevelInfoStaticData>(ShopUpgradesUpgradeLevelsInfoPath)
-                .ToDictionary(x => new ShopUpgradeLevelInfoData(x.UpgradeTypeId, x.LevelTypeId), x => x);
-
-            _shopUpgrades = Resources
-                .LoadAll<ShopUpgradeStaticData>(ShopUpgradesPath)
-                .ToDictionary(x => x.UpgradeTypeId, x => x);
-
-            _shopWeapons = Resources
-                .LoadAll<ShopWeaponStaticData>(ShopWeaponsPath)
-                .ToDictionary(x => x.WeaponTypeId, x => x);
-
-            _money = Resources
-                .LoadAll<MoneyStaticData>(MoneyPath)
-                .ToDictionary(x => x.TypeId, x => x);
+            _enemies = Load(EnemiesPath, (EnemyStaticData x) => x.EnemyTypeId);
+            _enemyWeapons = Load(EnemyWeaponsPath, (EnemyWeaponStaticData x) => x.WeaponTypeId);
+            _heroWeapons = Load(HeroWeaponsPath, (HeroWeaponStaticData x) => x.WeaponTypeId);
+            _levels = Load(LevelsPath, (LevelStaticData x) => x.Level);
+            _projectiles = Load(ProjectilesPath, (ProjectileStaticData x) => x.ProjectileTypeId);
+            _trails = Load(TrailsPath, (TrailStaticData x) => x.TrailTypeId);
+            _shotVfxs = Load(ShotVfxsPath, (ShotVfxStaticData x) => x.TypeId);
+            _blasts = Load(BlastsPath, (BlastStaticData x) => x.TypeId);
+            _inventoryUpgradeLevels = Load(InventoryUpgradeLevelsPath,
+                (InventoryUpgradeLevelStaticData x) => x.LevelTypeId);
+            _inventoryUpgrades = Load(InventoryUpgradesPath, (InventoryUpgradeStaticData x) => x.UpgradeTypeId);
+            _perks = Load(PerksPath, (PerkStaticData x) => new PerkItem(x.PerkTypeId, x.ILevelTypeId));
+            _shopAmmunition = Load(ShopAmmoPath,
+                (ShopAmmoStaticData x) => new AmmoItem(x.WeaponTypeId, x.AmmoCountType));
+            _shopItems = Load(ShopItemsPath, (ShopItemStaticData x) => x.TypeId);
+            _shopUpgradableWeapons = Load(ShopUpgradesUpgradableWeaponsPath,
+                (UpgradableWeaponStaticData x) => x.WeaponTypeId);
+            _shopUpgradeLevels = Load(ShopUpgradesUpgradeLevelsPath, (ShopUpgradeLevelStaticData x) => x.LevelTypeId);
+            _shopUpgradeLevelsInfo = Load(ShopUpgradesUpgradeLevelsInfoPath,
+                (UpgradeLevelInfoStaticData x) => new ShopUpgradeLevelInfoData(x.UpgradeTypeId, x.LevelTypeId));
+            _shopUpgrades = Load(ShopUpgradesPath, (ShopUpgradeStaticData x) => x.UpgradeTypeId);
+            _shopWeapons = Load(ShopWeaponsPath, (ShopWeaponStaticData x) => x.WeaponTypeId);
+            _money = Load(MoneyPath, (MoneyStaticData x) => x.TypeId);
         }
 
+        private static Dictionary<TKey, TData> Load<TKey, TData>(string path, Func<TData, TKey> key)
+            where TData : Object =>
+            Resources.LoadAll<TData>(path).ToDictionary(key);
+
         public EnemyStaticData ForEnemy(EnemyTypeId typeId) =>
-            _enemies.TryGetValue(typeId, out EnemyStaticData staticData)
-                ? staticData
-                : null;
+            _enemies.GetValueOrDefault(typeId);
 
         public EnemyWeaponStaticData ForEnemyWeapon(EnemyWeaponTypeId typeId) =>
-            _enemyWeapons.TryGetValue(typeId, out EnemyWeaponStaticData staticData)
-                ? staticData
-                : null;
+            _enemyWeapons.GetValueOrDefault(typeId);
 
         public HeroWeaponStaticData ForHeroWeapon(HeroWeaponTypeId typeId) =>
-            _heroWeapons.TryGetValue(typeId, out HeroWeaponStaticData staticData)
-                ? staticData
-                : null;
+            _heroWeapons.GetValueOrDefault(typeId);
 
         public LevelStaticData ForLevel(SceneId sceneId) =>
-            _levels.TryGetValue(sceneId, out LevelStaticData staticData)
-                ? staticData
-                : null;
+            _levels.GetValueOrDefault(sceneId);
 
         public ShotVfxStaticData ForShotVfx(ShotVfxTypeId typeId) =>
-            _shotVfxs.TryGetValue(typeId, out ShotVfxStaticData staticData)
-                ? staticData
-                : null;
+            _shotVfxs.GetValueOrDefault(typeId);
 
         public ProjectileStaticData ForProjectile(ProjectileTypeId typeId) =>
-            _projectiles.TryGetValue(typeId, out ProjectileStaticData staticData)
-                ? staticData
-                : null;
+            _projectiles.GetValueOrDefault(typeId);
 
         public TrailStaticData ForTrail(TrailTypeId typeId) =>
-            _trails.TryGetValue(typeId, out TrailStaticData staticData)
-                ? staticData
-                : null;
+            _trails.GetValueOrDefault(typeId);
 
         public BlastStaticData ForBlast(BlastTypeId typeId) =>
-            _blasts.TryGetValue(typeId, out BlastStaticData staticData)
-                ? staticData
-                : null;
+            _blasts.GetValueOrDefault(typeId);
 
         public InventoryUpgradeLevelStaticData ForInventoryUpgradeLevel(LevelTypeId typeId) =>
-            _inventoryUpgradeLevels.TryGetValue(typeId, out InventoryUpgradeLevelStaticData staticData)
-                ? staticData
-                : null;
+            _inventoryUpgradeLevels.GetValueOrDefault(typeId);
 
         public InventoryUpgradeStaticData ForInventoryUpgrade(UpgradeTypeId typeId) =>
-            _inventoryUpgrades.TryGetValue(typeId, out InventoryUpgradeStaticData staticData)
-                ? staticData
-                : null;
+            _inventoryUpgrades.GetValueOrDefault(typeId);
 
         public PerkStaticData ForPerk(PerkTypeId perkTypeId, LevelTypeId levelTypeId) =>
-            _perks.TryGetValue(new PerkItem(perkTypeId, levelTypeId), out PerkStaticData staticData)
-                ? staticData
-                : null;
+            _perks.GetValueOrDefault(new PerkItem(perkTypeId, levelTypeId));
 
         public ShopAmmoStaticData ForShopAmmo(HeroWeaponTypeId typeId, AmmoCountType countType) =>
-            _shopAmmunition.TryGetValue(new AmmoItem(typeId, countType), out ShopAmmoStaticData staticData)
-                ? staticData
-                : null;
+            _shopAmmunition.GetValueOrDefault(new AmmoItem(typeId, countType));
 
         public ShopItemStaticData ForShopItem(ItemTypeId typeId) =>
-            _shopItems.TryGetValue(typeId, out ShopItemStaticData staticData)
-                ? staticData
-                : null;
+            _shopItems.GetValueOrDefault(typeId);
 
         public UpgradableWeaponStaticData ForUpgradableWeapon(HeroWeaponTypeId typeId) =>
-            _shopUpgradableWeapons.TryGetValue(typeId, out UpgradableWeaponStaticData staticData)
-                ? staticData
-                : null;
+            _shopUpgradableWeapons.GetValueOrDefault(typeId);
 
         public ShopUpgradeLevelStaticData ForShopUpgradeLevel(LevelTypeId typeId) =>
-            _shopUpgradeLevels.TryGetValue(typeId, out ShopUpgradeLevelStaticData staticData)
-                ? staticData
-                : null;
+            _shopUpgradeLevels.GetValueOrDefault(typeId);
 
         public UpgradeLevelInfoStaticData ForUpgradeLevelsInfo(UpgradeTypeId upgradeTypeId, LevelTypeId levelTypeId) =>
-            _shopUpgradeLevelsInfo.TryGetValue(new ShopUpgradeLevelInfoData(upgradeTypeId, levelTypeId),
-                out UpgradeLevelInfoStaticData staticData)
-                ? staticData
-                : null;
+            _shopUpgradeLevelsInfo.GetValueOrDefault(new ShopUpgradeLevelInfoData(upgradeTypeId, levelTypeId));
 
         public ShopUpgradeStaticData ForShopUpgrade(UpgradeTypeId typeId) =>
-            _shopUpgrades.TryGetValue(typeId, out ShopUpgradeStaticData staticData)
-                ? staticData
-                : null;
+            _shopUpgrades.GetValueOrDefault(typeId);
 
         public ShopWeaponStaticData ForShopWeapon(HeroWeaponTypeId typeId) =>
-            _shopWeapons.TryGetValue(typeId, out ShopWeaponStaticData staticData)
-                ? staticData
-                : null;
+            _shopWeapons.GetValueOrDefault(typeId);
 
         public MoneyStaticData ForMoney(MoneyTypeId typeId) =>
-            _money.TryGetValue(typeId, out MoneyStaticData staticData)
-                ? staticData
-                : null;
+            _money.GetValueOrDefault(typeId);
     }
 }

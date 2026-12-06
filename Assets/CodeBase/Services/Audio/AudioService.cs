@@ -11,232 +11,109 @@ namespace CodeBase.Services.Audio
         public AudioService(IPlayerProgressService progressService) =>
             _progressService = progressService;
 
-        public void LaunchBlastSound(BlastSoundId blastSoundId, Transform transform, AudioSource audioSource = null)
-        {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (blastSoundId)
+        public void LaunchBlastSound(BlastSoundId blastSoundId, Transform transform, AudioSource audioSource = null) =>
+            PlayAt(blastSoundId switch
             {
-                case BlastSoundId.BlastGrenadeLauncher:
-                    InstantiateOnPos(AudioClipAddresses.BlastGrenadeLauncher, transform.position,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case BlastSoundId.BlastRocketLauncherAndRpg:
-                    InstantiateOnPos(AudioClipAddresses.BlastRocketLauncherAndRpg, transform.position,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case BlastSoundId.BlastMortar:
-                    InstantiateOnPos(AudioClipAddresses.BlastMortar, transform.position,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-            }
-        }
+                BlastSoundId.BlastGrenadeLauncher => AudioClipAddresses.BlastGrenadeLauncher,
+                BlastSoundId.BlastRocketLauncherAndRpg => AudioClipAddresses.BlastRocketLauncherAndRpg,
+                BlastSoundId.BlastMortar => AudioClipAddresses.BlastMortar,
+                _ => null
+            }, transform.position, audioSource);
 
         public void LaunchDestructionSound(DestructionSoundId destructionSoundId, Transform transform,
-            AudioSource audioSource = null)
-        {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (destructionSoundId)
+            AudioSource audioSource = null) =>
+            PlayOn(destructionSoundId switch
             {
-                case DestructionSoundId.DestructionWoodenBox:
-                    InstantiateOnTransform(AudioClipAddresses.DestructionWoodenBox, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case DestructionSoundId.DestructionConcrete:
-                    InstantiateOnTransform(AudioClipAddresses.DestructionConcrete, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-            }
-        }
+                DestructionSoundId.DestructionWoodenBox => AudioClipAddresses.DestructionWoodenBox,
+                DestructionSoundId.DestructionConcrete => AudioClipAddresses.DestructionConcrete,
+                _ => null
+            }, transform, audioSource);
 
-        public void LaunchDoorSound(DoorSoundId doorSoundId, Transform transform, AudioSource audioSource = null)
-        {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (doorSoundId)
+        public void LaunchDoorSound(DoorSoundId doorSoundId, Transform transform, AudioSource audioSource = null) =>
+            PlayOn(doorSoundId switch
             {
-                case DoorSoundId.DoorOpening:
-                    InstantiateOnTransform(AudioClipAddresses.DoorOpening, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case DoorSoundId.DoorClosing:
-                    InstantiateOnTransform(AudioClipAddresses.DoorClosing, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-            }
-        }
+                DoorSoundId.DoorOpening => AudioClipAddresses.DoorOpening,
+                DoorSoundId.DoorClosing => AudioClipAddresses.DoorClosing,
+                _ => null
+            }, transform, audioSource);
 
         public void LaunchGameEventSound(GameEventSoundId gameEventSoundId, Transform transform,
-            AudioSource audioSource = null)
-        {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (gameEventSoundId)
+            AudioSource audioSource = null) =>
+            PlayOn(gameEventSoundId switch
             {
-                case GameEventSoundId.Death:
-                    InstantiateOnTransform(AudioClipAddresses.Death, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case GameEventSoundId.GameWon:
-                    InstantiateOnTransform(AudioClipAddresses.GameWon, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case GameEventSoundId.VictoryMusic:
-                    InstantiateOnTransform(AudioClipAddresses.VictoryMusic, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-            }
-        }
+                GameEventSoundId.Death => AudioClipAddresses.Death,
+                GameEventSoundId.GameWon => AudioClipAddresses.GameWon,
+                GameEventSoundId.VictoryMusic => AudioClipAddresses.VictoryMusic,
+                _ => null
+            }, transform, audioSource);
 
-        public void LaunchShopSound(ShopSoundId shopSoundId, Transform transform, AudioSource audioSource = null)
-        {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (shopSoundId)
+        public void LaunchShopSound(ShopSoundId shopSoundId, Transform transform, AudioSource audioSource = null) =>
+            PlayOn(shopSoundId switch
             {
-                case ShopSoundId.AmmoGotten:
-                    InstantiateOnTransform(AudioClipAddresses.AmmoGotten, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.ItemGotten:
-                    InstantiateOnTransform(AudioClipAddresses.ItemGotten, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.OneMoneyGotten:
-                    InstantiateOnTransform(AudioClipAddresses.OneMoneyGotten, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.FewMoneyGotten:
-                    InstantiateOnTransform(AudioClipAddresses.FewMoneyGotten, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.PouringMoneyGotten:
-                    InstantiateOnTransform(AudioClipAddresses.PouringMoneyGotten, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.WeaponGotten:
-                    InstantiateOnTransform(AudioClipAddresses.WeaponGotten, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.UpgradeLevel_1:
-                    InstantiateOnTransform(AudioClipAddresses.UpgradeLevel_1, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.UpgradeLevel_2:
-                    InstantiateOnTransform(AudioClipAddresses.UpgradeLevel_2, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.UpgradeLevel_3:
-                    InstantiateOnTransform(AudioClipAddresses.UpgradeLevel_3, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.NotEnoughMoney:
-                    InstantiateOnTransform(AudioClipAddresses.NotEnoughMoney, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShopSoundId.FullRecovery:
-                    InstantiateOnTransform(AudioClipAddresses.FullRecovery, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-            }
-        }
+                ShopSoundId.AmmoGotten => AudioClipAddresses.AmmoGotten,
+                ShopSoundId.ItemGotten => AudioClipAddresses.ItemGotten,
+                ShopSoundId.OneMoneyGotten => AudioClipAddresses.OneMoneyGotten,
+                ShopSoundId.FewMoneyGotten => AudioClipAddresses.FewMoneyGotten,
+                ShopSoundId.PouringMoneyGotten => AudioClipAddresses.PouringMoneyGotten,
+                ShopSoundId.WeaponGotten => AudioClipAddresses.WeaponGotten,
+                ShopSoundId.UpgradeLevel_1 => AudioClipAddresses.UpgradeLevel_1,
+                ShopSoundId.UpgradeLevel_2 => AudioClipAddresses.UpgradeLevel_2,
+                ShopSoundId.UpgradeLevel_3 => AudioClipAddresses.UpgradeLevel_3,
+                ShopSoundId.NotEnoughMoney => AudioClipAddresses.NotEnoughMoney,
+                ShopSoundId.FullRecovery => AudioClipAddresses.FullRecovery,
+                _ => null
+            }, transform, audioSource);
 
         public void LaunchShotSound(ShotSoundId shotSoundId, Transform transform, AudioSource audioSource = null)
         {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (shotSoundId)
+            // The shotgun sound stays where it was fired, the others follow the weapon.
+            if (shotSoundId == ShotSoundId.ShotShotgun)
             {
-                case ShotSoundId.ShotPistol:
-                    InstantiateOnTransform(AudioClipAddresses.ShotPistol, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotShotgun:
-                    InstantiateOnPos(AudioClipAddresses.ShotShotgun, transform.position,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotSr:
-                    InstantiateOnTransform(AudioClipAddresses.ShotSr, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotSmg:
-                    InstantiateOnTransform(AudioClipAddresses.ShotSmg, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotMg:
-                    InstantiateOnTransform(AudioClipAddresses.ShotMg, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotGl:
-                    InstantiateOnTransform(AudioClipAddresses.ShotGl, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotRpg:
-                    InstantiateOnTransform(AudioClipAddresses.ShotRpg, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotRl:
-                    InstantiateOnTransform(AudioClipAddresses.ShotRl, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case ShotSoundId.ShotMortar:
-                    InstantiateOnTransform(AudioClipAddresses.ShotMortar, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
+                PlayAt(AudioClipAddresses.ShotShotgun, transform.position, audioSource);
+                return;
             }
+
+            PlayOn(shotSoundId switch
+            {
+                ShotSoundId.ShotPistol => AudioClipAddresses.ShotPistol,
+                ShotSoundId.ShotSr => AudioClipAddresses.ShotSr,
+                ShotSoundId.ShotSmg => AudioClipAddresses.ShotSmg,
+                ShotSoundId.ShotMg => AudioClipAddresses.ShotMg,
+                ShotSoundId.ShotGl => AudioClipAddresses.ShotGl,
+                ShotSoundId.ShotRpg => AudioClipAddresses.ShotRpg,
+                ShotSoundId.ShotRl => AudioClipAddresses.ShotRl,
+                ShotSoundId.ShotMortar => AudioClipAddresses.ShotMortar,
+                _ => null
+            }, transform, audioSource);
         }
 
         public void LaunchUIActionSound(UIActionSoundId uiActionSoundId, Transform transform,
-            AudioSource audioSource = null)
-        {
-            if (_progressService.SettingsData.SoundOn == false)
-                return;
-
-            switch (uiActionSoundId)
+            AudioSource audioSource = null) =>
+            PlayOn(uiActionSoundId switch
             {
-                case UIActionSoundId.ButtonDeny:
-                    InstantiateOnTransform(AudioClipAddresses.ButtonDeny, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case UIActionSoundId.ButtonSuccess:
-                    InstantiateOnTransform(AudioClipAddresses.ButtonSuccess, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case UIActionSoundId.CheckboxClick:
-                    InstantiateOnTransform(AudioClipAddresses.CheckboxClick, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case UIActionSoundId.MenuClose:
-                    InstantiateOnTransform(AudioClipAddresses.MenuClose, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case UIActionSoundId.MenuOpen:
-                    InstantiateOnTransform(AudioClipAddresses.MenuOpen, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-                case UIActionSoundId.Generate:
-                    InstantiateOnTransform(AudioClipAddresses.Generate, transform,
-                        _progressService.SettingsData.SoundVolume, audioSource);
-                    break;
-            }
+                UIActionSoundId.ButtonDeny => AudioClipAddresses.ButtonDeny,
+                UIActionSoundId.ButtonSuccess => AudioClipAddresses.ButtonSuccess,
+                UIActionSoundId.CheckboxClick => AudioClipAddresses.CheckboxClick,
+                UIActionSoundId.MenuClose => AudioClipAddresses.MenuClose,
+                UIActionSoundId.MenuOpen => AudioClipAddresses.MenuOpen,
+                UIActionSoundId.Generate => AudioClipAddresses.Generate,
+                _ => null
+            }, transform, audioSource);
+
+        // The caller's AudioSource has always reached SoundInstance only as the is3D flag (sounds with a source
+        // are 3D, the rest are flat), never as the settings template. Kept as is so the game sounds the same.
+        private void PlayOn(string clipName, Transform transform, AudioSource audioSource)
+        {
+            if (clipName != null && _progressService.SettingsData.SoundOn)
+                SoundInstance.InstantiateOnTransform(SoundInstance.GetClipFromLibrary(clipName), transform,
+                    _progressService.SettingsData.SoundVolume, is3D: audioSource != null);
         }
 
-        private void InstantiateOnTransform(string name, Transform transform, float volume,
-            AudioSource audioSource = null) =>
-            SoundInstance.InstantiateOnTransform(
-                audioClip: SoundInstance.GetClipFromLibrary(name),
-                transform: transform, volume, audioSource);
-
-        private void InstantiateOnPos(string name, Vector3 position, float volume, AudioSource audioSource = null) =>
-            SoundInstance.InstantiateOnPos(
-                audioClip: SoundInstance.GetClipFromLibrary(AudioClipAddresses.BlastGrenadeLauncher),
-                position: position, volume, audioSource);
+        private void PlayAt(string clipName, Vector3 position, AudioSource audioSource)
+        {
+            if (clipName != null && _progressService.SettingsData.SoundOn)
+                SoundInstance.InstantiateOnPos(SoundInstance.GetClipFromLibrary(clipName), position,
+                    _progressService.SettingsData.SoundVolume, is3D: audioSource != null);
+        }
     }
 }

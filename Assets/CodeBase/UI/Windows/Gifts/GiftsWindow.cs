@@ -20,9 +20,6 @@ namespace CodeBase.UI.Windows.Gifts
 
         private SceneId _nextScene;
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.Gifts, openSettings, mobileInput);
-
         private void ToNextLevel()
         {
             LevelStaticData levelStaticData = _staticDataService.ForLevel(_nextScene);

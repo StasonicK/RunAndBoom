@@ -47,7 +47,8 @@ namespace CodeBase.UI.Windows.Common
         private void Awake() =>
             PlayerInput = new PlayerInput();
 
-        protected void Construct(GameObject hero, WindowId windowId, OpenSettings openSettings, MobileInput mobileInput)
+        public virtual void Construct(GameObject hero, WindowId windowId, OpenSettings openSettings,
+            MobileInput mobileInput)
         {
             _inputService = AllServices.Container.Single<IInputService>();
             _windowService = AllServices.Container.Single<IWindowService>();

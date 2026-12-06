@@ -16,11 +16,6 @@ namespace CodeBase.UI.Windows.Shop
         public override event Action GenerationStarted;
         public override event Action GenerationEnded;
 
-        public new void Construct(GameObject hero)
-        {
-            base.Construct(hero);
-        }
-
         public override void Generate()
         {
             if (_progressData == null)

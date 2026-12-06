@@ -1,8 +1,11 @@
-﻿using CodeBase.Infrastructure.AssetManagement;
+﻿using System;
+using CodeBase.Infrastructure.AssetManagement;
 using CodeBase.Services.Registrator;
 using CodeBase.UI.Elements.Hud.TutorialPanel;
+using CodeBase.UI.Services.Windows;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace CodeBase.UI.Services.Factory
 {
@@ -37,32 +40,23 @@ namespace CodeBase.UI.Services.Factory
             return hudGameObject;
         }
 
-        public async UniTask<GameObject> CreateShopWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.ShopWindow, _uiRoot);
+        public UniTask<GameObject> CreateWindow(WindowId windowId) =>
+            _registratorService.InstantiateRegisteredAsync(AddressOf(windowId), _uiRoot);
 
-        public async UniTask<GameObject> CreateDeathWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.DeathWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateSettingsWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.SettingsWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateGiftsWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.GiftsWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateResultsWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.ResultWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateAuthorizationWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.AuthorizationWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateLeaderBoardWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.LeaderBoardWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateGameEndWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.GameEndWindow, _uiRoot);
-
-        public async UniTask<GameObject> CreateStartNewGameWindow() =>
-            await _registratorService.InstantiateRegisteredAsync(AssetAddresses.StartNewGameWindow, _uiRoot);
+        private static string AddressOf(WindowId windowId) =>
+            windowId switch
+            {
+                WindowId.Shop => AssetAddresses.ShopWindow,
+                WindowId.Death => AssetAddresses.DeathWindow,
+                WindowId.Settings => AssetAddresses.SettingsWindow,
+                WindowId.Gifts => AssetAddresses.GiftsWindow,
+                WindowId.Result => AssetAddresses.ResultWindow,
+                WindowId.Authorization => AssetAddresses.AuthorizationWindow,
+                WindowId.LeaderBoard => AssetAddresses.LeaderBoardWindow,
+                WindowId.GameEnd => AssetAddresses.GameEndWindow,
+                WindowId.StartNewGame => AssetAddresses.StartNewGameWindow,
+                _ => throw new ArgumentOutOfRangeException(nameof(windowId), windowId, null)
+            };
 
         public TutorialPanel GetTutorialPanel() =>
             _tutorialPanel;

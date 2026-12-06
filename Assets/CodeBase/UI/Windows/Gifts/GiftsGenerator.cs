@@ -14,9 +14,6 @@ namespace CodeBase.UI.Windows.Gifts
 {
     public class GiftsGenerator : ItemsGeneratorBase
     {
-        public new void Construct(GameObject hero) =>
-            base.Construct(hero);
-
         public void SetMaxPrice(int maxPrice) =>
             _money = maxPrice;
 

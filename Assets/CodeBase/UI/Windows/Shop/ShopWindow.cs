@@ -35,9 +35,6 @@ namespace CodeBase.UI.Windows.Shop
             _generator.GenerationEnded -= CheckRefreshButtons;
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.Shop, openSettings, mobileInput);
-
         public void AddCounts(int maxRefreshCount, int watchAdsNumber)
         {
             _maxRefreshCount = maxRefreshCount;

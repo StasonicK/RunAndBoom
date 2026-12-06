@@ -53,9 +53,6 @@ namespace CodeBase.UI.Windows.Results
             InitializeLeaderBoard();
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.Result, openSettings, mobileInput);
-
         public void AddData(SceneId currentLevel, SceneId nextLevel, int maxPrice)
         {
             CurrentLevel = currentLevel;

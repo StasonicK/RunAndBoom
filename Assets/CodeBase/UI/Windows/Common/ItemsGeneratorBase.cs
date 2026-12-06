@@ -59,7 +59,7 @@ namespace CodeBase.UI.Windows.Common
         public virtual event Action GenerationStarted;
         public virtual event Action GenerationEnded;
 
-        protected void Construct(GameObject hero)
+        public void Construct(GameObject hero)
         {
             _hero = hero;
             _health = hero.GetComponent<HeroHealth>();

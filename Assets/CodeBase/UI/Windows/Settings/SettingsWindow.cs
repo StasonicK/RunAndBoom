@@ -40,9 +40,10 @@ namespace CodeBase.UI.Windows.Settings
         private void Close(InputAction.CallbackContext obj) =>
             Close();
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput)
+        public override void Construct(GameObject hero, WindowId windowId, OpenSettings openSettings,
+            MobileInput mobileInput)
         {
-            base.Construct(hero, WindowId.Settings, openSettings, mobileInput);
+            base.Construct(hero, windowId, openSettings, mobileInput);
 
             if (_heroTransform == null)
                 _heroTransform = hero.transform;

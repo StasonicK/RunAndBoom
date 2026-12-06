@@ -69,9 +69,6 @@ namespace CodeBase.UI.Windows.LeaderBoard
             _leaderBoardService.OnGetEntryError -= ShowGetEntryError;
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.LeaderBoard, openSettings, mobileInput);
-
         public void SetGameLeaderBoard()
         {
             _isCurrentScene = false;

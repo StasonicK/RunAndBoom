@@ -29,9 +29,6 @@ namespace CodeBase.UI.Windows.StartNewGame
             _startNewAsianGameButton.onClick.RemoveListener(StartNewAsianDifficultyGame);
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.StartNewGame, openSettings, mobileInput);
-
         private void StartNewStandardDifficultyGame()
         {
             PrepareToStartNewGame();

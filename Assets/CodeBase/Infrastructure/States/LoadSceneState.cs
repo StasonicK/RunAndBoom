@@ -17,14 +17,7 @@ using CodeBase.UI.Elements.Hud.MobileInputPanel.Joysticks;
 using CodeBase.UI.Elements.Hud.WeaponsPanel;
 using CodeBase.UI.Services.Factory;
 using CodeBase.UI.Services.Windows;
-using CodeBase.UI.Windows.Authorization;
-using CodeBase.UI.Windows.Death;
-using CodeBase.UI.Windows.GameFinished;
-using CodeBase.UI.Windows.Gifts;
-using CodeBase.UI.Windows.LeaderBoard;
-using CodeBase.UI.Windows.Results;
-using CodeBase.UI.Windows.Settings;
-using CodeBase.UI.Windows.Shop;
+using CodeBase.UI.Windows.Common;
 using CodeBase.UI.Windows.StartNewGame;
 using Cysharp.Threading.Tasks;
 using Plugins.SoundInstance.Core.Static;
@@ -37,6 +30,12 @@ namespace CodeBase.Infrastructure.States
     {
         private const string LevelName = "Level_";
         private const string FinishPointTag = "FinishPoint";
+
+        private static readonly WindowId[] LevelWindows =
+        {
+            WindowId.Shop, WindowId.Death, WindowId.Settings, WindowId.Gifts, WindowId.Result,
+            WindowId.Authorization, WindowId.LeaderBoard, WindowId.GameEnd, WindowId.StartNewGame
+        };
 
         private readonly IGameStateMachine _stateMachine;
         private readonly ISceneLoader _sceneLoader;
@@ -223,45 +222,16 @@ namespace CodeBase.Infrastructure.States
             if (_mobileInput == null)
                 _mobileInput = _hud.GetComponentInChildren<MobileInput>();
 
-            GameObject shopWindow = await _uiFactory.CreateShopWindow();
-            shopWindow.GetComponent<ShopWindow>()
-                .Construct(hero, _openSettings, _mobileInput);
-            shopWindow.GetComponent<ShopItemsGenerator>()?.Construct(hero);
-            GameObject deathWindow = await _uiFactory.CreateDeathWindow();
-            deathWindow.GetComponent<DeathWindow>()
-                .Construct(hero, _openSettings, _mobileInput);
-            GameObject settingsWindow = await _uiFactory.CreateSettingsWindow();
-            settingsWindow.GetComponent<SettingsWindow>()
-                .Construct(hero, _openSettings, _mobileInput);
-            GameObject giftsWindow = await _uiFactory.CreateGiftsWindow();
-            giftsWindow.GetComponent<GiftsGenerator>()?.Construct(hero);
-            giftsWindow.GetComponent<GiftsWindow>()
-                ?.Construct(hero, _openSettings, _mobileInput);
-            GameObject resultsWindow = await _uiFactory.CreateResultsWindow();
-            resultsWindow.GetComponent<ResultsWindow>()
-                ?.Construct(hero, _openSettings, _mobileInput);
-            GameObject authorizationWindow = await _uiFactory.CreateAuthorizationWindow();
-            authorizationWindow.GetComponent<AuthorizationWindow>()
-                ?.Construct(hero, _openSettings, _mobileInput);
-            GameObject leaderBoardWindow = await _uiFactory.CreateLeaderBoardWindow();
-            leaderBoardWindow.GetComponent<LeaderBoardWindow>()
-                ?.Construct(hero, _openSettings, _mobileInput);
-            GameObject gameEndWindow = await _uiFactory.CreateGameEndWindow();
-            gameEndWindow.GetComponent<GameFinishedWindow>()
-                ?.Construct(hero, _openSettings, _mobileInput);
-            GameObject startNewGameWindow = await _uiFactory.CreateStartNewGameWindow();
-            startNewGameWindow.GetComponent<StartNewGameWindow>()
-                ?.Construct(hero, _openSettings, _mobileInput);
+            foreach (WindowId windowId in LevelWindows)
+            {
+                GameObject window = await _uiFactory.CreateWindow(windowId);
 
-            _windowService.AddWindow(WindowId.Shop, shopWindow);
-            _windowService.AddWindow(WindowId.Death, deathWindow);
-            _windowService.AddWindow(WindowId.Gifts, giftsWindow);
-            _windowService.AddWindow(WindowId.Result, resultsWindow);
-            _windowService.AddWindow(WindowId.Authorization, authorizationWindow);
-            _windowService.AddWindow(WindowId.LeaderBoard, leaderBoardWindow);
-            _windowService.AddWindow(WindowId.GameEnd, gameEndWindow);
-            _windowService.AddWindow(WindowId.Settings, settingsWindow);
-            _windowService.AddWindow(WindowId.StartNewGame, startNewGameWindow);
+                if (window.TryGetComponent(out ItemsGeneratorBase generator))
+                    generator.Construct(hero);
+
+                window.GetComponent<WindowBase>().Construct(hero, windowId, _openSettings, _mobileInput);
+                _windowService.AddWindow(windowId, window);
+            }
         }
     }
 }

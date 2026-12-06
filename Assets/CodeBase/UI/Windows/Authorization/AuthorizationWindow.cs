@@ -41,9 +41,6 @@ namespace CodeBase.UI.Windows.Authorization
                 _applyButton.onClick.RemoveListener(ToLeaderBoardWindow);
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.Authorization, openSettings, mobileInput);
-
         private void Authorize()
         {
             _authorization.OnAuthorizeSuccessCallback += RequestPersonalProfileDataPermission;

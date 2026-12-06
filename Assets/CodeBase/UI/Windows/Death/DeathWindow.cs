@@ -73,9 +73,6 @@ namespace CodeBase.UI.Windows.Death
             _restartButton.enabled = true;
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.Death, openSettings, mobileInput);
-
         protected override void AdsServiceInitializedSuccess()
         {
             base.AdsServiceInitializedSuccess();

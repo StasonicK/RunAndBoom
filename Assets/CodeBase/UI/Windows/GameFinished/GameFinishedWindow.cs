@@ -41,9 +41,6 @@ namespace CodeBase.UI.Windows.GameFinished
             }
         }
 
-        public void Construct(GameObject hero, OpenSettings openSettings, MobileInput mobileInput) =>
-            base.Construct(hero, WindowId.GameEnd, openSettings, mobileInput);
-
         protected override void RequestLeaderBoard()
         {
             base.RequestLeaderBoard();

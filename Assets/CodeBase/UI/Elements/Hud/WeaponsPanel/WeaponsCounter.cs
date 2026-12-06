@@ -1,4 +1,5 @@
-﻿using CodeBase.Data.Progress;
+﻿using System.Collections.Generic;
+using CodeBase.Data.Progress;
 using CodeBase.Data.Progress.Weapons;
 using CodeBase.Services;
 using CodeBase.Services.Localization;
@@ -22,7 +23,7 @@ namespace CodeBase.UI.Elements.Hud.WeaponsPanel
         private void OnEnable()
         {
             if (_progressData != null)
-                SubscribeAmmo();
+                Subscribe();
 
             if (_localizationService == null)
                 _localizationService = AllServices.Container.Single<ILocalizationService>();
@@ -33,67 +34,50 @@ namespace CodeBase.UI.Elements.Hud.WeaponsPanel
         private void OnDisable()
         {
             if (_progressData?.WeaponsData != null)
-            {
-                _progressData.WeaponsData.WeaponsAmmoData.GrenadeLauncherAmmoChanged -=
-                    ChangeGrenadeLauncherAmmo;
-                _progressData.WeaponsData.WeaponsAmmoData.RpgAmmoChanged -= ChangeRpgAmmo;
-                _progressData.WeaponsData.WeaponsAmmoData.RocketLauncherAmmoChanged -=
-                    ChangeRocketLauncherAmmo;
-                _progressData.WeaponsData.WeaponsAmmoData.MortarAmmoChanged -= ChangeMortarAmmo;
-            }
+                _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged -= ChangeAmmo;
 
             if (_localizationService != null)
                 _localizationService.LanguageChanged -= RefreshAmmo;
         }
 
-        private void SubscribeAmmo()
-        {
-            WeaponsAmmoData ammoData = _progressData.WeaponsData.WeaponsAmmoData;
-            ammoData.GrenadeLauncherAmmoChanged -= ChangeGrenadeLauncherAmmo;
-            ammoData.GrenadeLauncherAmmoChanged += ChangeGrenadeLauncherAmmo;
-            ammoData.RpgAmmoChanged -= ChangeRpgAmmo;
-            ammoData.RpgAmmoChanged += ChangeRpgAmmo;
-            ammoData.RocketLauncherAmmoChanged -= ChangeRocketLauncherAmmo;
-            ammoData.RocketLauncherAmmoChanged += ChangeRocketLauncherAmmo;
-            ammoData.MortarAmmoChanged -= ChangeMortarAmmo;
-            ammoData.MortarAmmoChanged += ChangeMortarAmmo;
-        }
-
-        private void Construct()
-        {
-            SubscribeAmmo();
-            _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.GrenadeLauncher);
-            _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.RPG);
-            _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.RocketLauncher);
-            _progressData.WeaponsData.WeaponsAmmoData.AmmoChanged(HeroWeaponTypeId.Mortar);
-        }
-
-        private void ChangeGrenadeLauncherAmmo(int ammo) =>
-            _grenadeLaucher.text = $"{ammo}";
-
-        private void ChangeRpgAmmo(int ammo) =>
-            _rpg.text = $"{ammo}";
-
-        private void ChangeRocketLauncherAmmo(int ammo) =>
-            _rocketLaucher.text = $"{ammo}";
-
-        private void ChangeMortarAmmo(int ammo) =>
-            _mortar.text = $"{ammo}";
-
-        private void RefreshAmmo()
-        {
-            ChangeGrenadeLauncherAmmo(
-                _progressData.WeaponsData.WeaponsAmmoData.Amunition.Dictionary[HeroWeaponTypeId.GrenadeLauncher]);
-            ChangeRpgAmmo(_progressData.WeaponsData.WeaponsAmmoData.Amunition.Dictionary[HeroWeaponTypeId.RPG]);
-            ChangeRocketLauncherAmmo(
-                _progressData.WeaponsData.WeaponsAmmoData.Amunition.Dictionary[HeroWeaponTypeId.RocketLauncher]);
-            ChangeMortarAmmo(_progressData.WeaponsData.WeaponsAmmoData.Amunition.Dictionary[HeroWeaponTypeId.Mortar]);
-        }
-
         public void LoadProgressData(ProgressData progressData)
         {
             _progressData = progressData;
-            Construct();
+            Subscribe();
+            RefreshAmmo();
+        }
+
+        // Subscribes once, whichever of OnEnable and LoadProgressData comes first.
+        private void Subscribe()
+        {
+            WeaponsAmmoData ammoData = _progressData.WeaponsData.WeaponsAmmoData;
+            ammoData.AmmoChanged -= ChangeAmmo;
+            ammoData.AmmoChanged += ChangeAmmo;
+        }
+
+        private void RefreshAmmo()
+        {
+            if (_progressData == null)
+                return;
+
+            foreach (KeyValuePair<HeroWeaponTypeId, int> ammo in
+                     _progressData.WeaponsData.WeaponsAmmoData.Amunition.Dictionary)
+                ChangeAmmo(ammo.Key, ammo.Value);
+        }
+
+        private void ChangeAmmo(HeroWeaponTypeId typeId, int ammo)
+        {
+            TextMeshProUGUI text = typeId switch
+            {
+                HeroWeaponTypeId.GrenadeLauncher => _grenadeLaucher,
+                HeroWeaponTypeId.RPG => _rpg,
+                HeroWeaponTypeId.RocketLauncher => _rocketLaucher,
+                HeroWeaponTypeId.Mortar => _mortar,
+                _ => null
+            };
+
+            if (text != null)
+                text.text = $"{ammo}";
         }
     }
 }

@@ -25,7 +25,7 @@ namespace CodeBase.Data.Progress.Weapons
         public WeaponsData(SceneId sceneId, bool isAsianMode)
         {
             WeaponData = new List<WeaponData>(_typeIds.Count);
-            WeaponsAmmoData = new WeaponsAmmoData(WeaponData, sceneId, isAsianMode);
+            WeaponsAmmoData = new WeaponsAmmoData(sceneId, isAsianMode);
             UpgradesData = new UpgradesData();
             FillAvailableWeapons(isAsianMode);
             CurrentHeroWeaponTypeId = WeaponData.First(x => x.IsAvailable).WeaponTypeId;
